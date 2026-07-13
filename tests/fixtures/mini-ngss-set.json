@@ -1,0 +1,12 @@
+{
+  "id": "71E5AA409D894EB0B43A8CD82F727BFE_D2454348_grades-06-07-08",
+  "title": "Grades 6, 7, 8",
+  "subject": "Science",
+  "standards": {
+    "N1": { "id": "N1", "asnIdentifier": "S200", "position": 1000, "depth": 0, "parentId": null, "ancestorIds": [], "statementNotation": "MS-PS1", "statementLabel": "Disciplinary Core Idea", "description": "Matter and Its Interactions", "comments": [] },
+    "N2": { "id": "N2", "asnIdentifier": "S201", "position": 2000, "depth": 1, "parentId": "N1", "ancestorIds": ["N1"], "statementNotation": null, "statementLabel": null, "description": "Students who demonstrate understanding can:", "comments": [] },
+    "N3": { "id": "N3", "asnIdentifier": "S202", "position": 3000, "depth": 2, "parentId": "N2", "ancestorIds": ["N1", "N2"], "statementNotation": "MS-PS1-1", "statementLabel": "Performance Expectation", "description": "Develop models to describe the atomic composition of simple molecules and extended structures.", "comments": ["Clarification Statement: Emphasis is on developing models.", "Assessment Boundary: Assessment does not include valence electrons."] },
+    "N4": { "id": "N4", "asnIdentifier": "S203", "position": 4000, "depth": 3, "parentId": "N3", "ancestorIds": ["N1", "N2", "N3"], "statementNotation": "SEP.2.6-8.3", "statementLabel": null, "description": "Develop a model to predict and/or describe phenomena.", "comments": [] },
+    "N5": { "id": "N5", "asnIdentifier": "S204", "position": 5000, "depth": 3, "parentId": "N3", "ancestorIds": ["N1", "N2", "N3"], "statementNotation": "PS1.A.6-8.1", "statementLabel": null, "description": "Substances are made from different types of atoms.", "comments": [] }
+  }
+}

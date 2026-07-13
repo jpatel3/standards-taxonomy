@@ -1,0 +1,12 @@
+{
+  "id": "67810E9EF6944F9383DCC602A3484C23_D10003FB_grade-06",
+  "title": "Grade 6",
+  "subject": "Mathematics",
+  "standards": {
+    "G1": { "id": "G1", "asnIdentifier": "S100", "position": 1000, "depth": 0, "parentId": null, "ancestorIds": [], "statementNotation": "CCSS.Math.Content.6.RP", "statementLabel": "Domain", "description": "Ratios and Proportional Relationships", "comments": [] },
+    "G2": { "id": "G2", "asnIdentifier": "S101", "position": 2000, "depth": 1, "parentId": "G1", "ancestorIds": ["G1"], "statementNotation": null, "statementLabel": null, "listId": "A", "description": "Understand ratio concepts and use ratio reasoning to solve problems.", "comments": [] },
+    "G3": { "id": "G3", "asnIdentifier": "S102", "position": 3000, "depth": 2, "parentId": "G2", "ancestorIds": ["G1", "G2"], "statementNotation": "CCSS.Math.Content.6.RP.A.1", "statementLabel": "Standard", "description": "Understand the concept of a ratio...", "comments": [] },
+    "G4": { "id": "G4", "asnIdentifier": "S103", "position": 4000, "depth": 2, "parentId": "G2", "ancestorIds": ["G1", "G2"], "statementNotation": "CCSS.Math.Content.6.RP.A.2", "statementLabel": "Standard", "description": "Understand the concept of a unit rate...", "comments": [] },
+    "G5": { "id": "G5", "asnIdentifier": "S104", "position": 5000, "depth": 3, "parentId": "G4", "ancestorIds": ["G1", "G2", "G4"], "statementNotation": "CCSS.Math.Content.6.RP.A.2.a", "statementLabel": "Component", "description": "Sub-part a.", "comments": [] }
+  }
+}
