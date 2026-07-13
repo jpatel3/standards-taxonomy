@@ -26,6 +26,45 @@ test('deriveIds resolves collisions deterministically', () => {
   assert.equal(ids.get('B'), 'MP1~S2');
 });
 
+test('deriveIds does not let a no-notation parent steal a descendant\'s verbatim notation id (order-independent)', () => {
+  const parent = { id: 'P', asnIdentifier: 'S500', depth: 0, parentId: null, ancestorIds: [], statementNotation: null, description: 'cluster' };
+  const child = { id: 'C', asnIdentifier: 'S501', depth: 1, parentId: 'P', ancestorIds: ['P'], statementNotation: 'CCSS.Math.Content.6.RP.A.1', description: 'standard' };
+
+  const idsParentFirst = deriveIds([parent, child], new Set());
+  const idsChildFirst = deriveIds([child, parent], new Set());
+
+  // Child must always get its verbatim notation, and the parent must never steal it.
+  assert.equal(idsParentFirst.get('C'), 'CCSS.Math.Content.6.RP.A.1');
+  assert.equal(idsParentFirst.get('P'), 'asn:S500');
+
+  assert.equal(idsChildFirst.get('C'), 'CCSS.Math.Content.6.RP.A.1');
+  assert.equal(idsChildFirst.get('P'), 'asn:S500');
+
+  // Result must not depend on processing order.
+  assert.deepEqual(
+    [...idsParentFirst.entries()].sort(),
+    [...idsChildFirst.entries()].sort(),
+  );
+});
+
+test('deriveIds common-prefix derivation is segment-aware (no mid-token truncation)', () => {
+  const parent = { id: 'P2', asnIdentifier: 'S510', depth: 0, parentId: null, ancestorIds: [], statementNotation: null, description: 'cluster' };
+  const child1 = { id: 'C1', asnIdentifier: 'S511', depth: 1, parentId: 'P2', ancestorIds: ['P2'], statementNotation: 'CCSS.Math.Content.6.RP.A.1', description: '' };
+  const child2 = { id: 'C2', asnIdentifier: 'S512', depth: 1, parentId: 'P2', ancestorIds: ['P2'], statementNotation: 'CCSS.Math.Content.6.RB.A.2', description: '' };
+
+  const ids = deriveIds([parent, child1, child2], new Set());
+  const derived = ids.get('P2');
+
+  // Must land on a whole dot-segment boundary, never mid-token (e.g. the old
+  // buggy "CCSS.Math.Content.6.R"), or fall back to asn:.
+  assert.notEqual(derived, 'CCSS.Math.Content.6.R');
+  assert.ok(
+    /^asn:/.test(derived) || /^[A-Za-z0-9]+(\.[A-Za-z0-9]+)*$/.test(derived),
+    `expected segment-boundary id or asn: fallback, got ${derived}`,
+  );
+  assert.equal(derived, 'CCSS.Math.Content.6');
+});
+
 test('classifyNgss', () => {
   const byGuid = Object.fromEntries(ngss.map(r => [r.id, r]));
   assert.equal(classifyNgss(byGuid.N1, ngss), 'topic');

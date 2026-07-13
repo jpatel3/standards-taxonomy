@@ -31,15 +31,20 @@ export function classifyNgss(record, all) {
   return 'other';
 }
 
-// Longest common string prefix shared by every entry in `strings`.
+// Longest common prefix shared by every entry in `strings`, compared whole
+// `.`-separated segment at a time so the result always lands on a segment
+// boundary (never mid-token, e.g. "CCSS.Math.Content.6.R").
 function longestCommonPrefix(strings) {
   if (!strings.length) return '';
-  let prefix = strings[0];
-  for (const s of strings.slice(1)) {
-    while (prefix && !s.startsWith(prefix)) prefix = prefix.slice(0, -1);
-    if (!prefix) break;
+  const segmented = strings.map(s => s.split('.'));
+  let commonLen = segmented[0].length;
+  for (const segs of segmented.slice(1)) {
+    const max = Math.min(commonLen, segs.length);
+    let i = 0;
+    while (i < max && segs[i] === segmented[0][i]) i++;
+    commonLen = i;
   }
-  return prefix;
+  return segmented[0].slice(0, commonLen).join('.');
 }
 
 export function deriveIds(records, used) {
@@ -51,19 +56,32 @@ export function deriveIds(records, used) {
     ids.set(guid, id);
   };
 
+  // Pass 1: claim every verbatim statementNotation id first, regardless of
+  // input order. This must run to completion before any prefix is derived,
+  // so a no-notation parent can never steal an id that rightfully belongs,
+  // verbatim, to one of its descendants (which would otherwise depend on
+  // whether the parent or child happened to be processed first).
+  const noNotationRecords = [];
   for (const record of records) {
     if (record.statementNotation) {
       claim(record.id, record.statementNotation, record.asnIdentifier);
-      continue;
+    } else {
+      noNotationRecords.push(record);
     }
+  }
 
+  // Pass 2: derive segment-aware common-prefix ids for records without a
+  // notation of their own, checked against the now-complete `used` set. If
+  // the derived prefix collides with an id already claimed in pass 1 (e.g.
+  // a single child whose whole notation the prefix reduces to), fall back
+  // to asn: rather than suffixing — the prefix never had a rightful claim
+  // to that exact id.
+  for (const record of noNotationRecords) {
     const descendantNotations = records
       .filter(r => r.ancestorIds?.includes(record.id) && r.statementNotation)
       .map(r => r.statementNotation);
 
-    // Trim the trailing dot left behind when the common prefix stops mid-segment
-    // (e.g. "…6.RP.A.1" / "…6.RP.A.2" share "…6.RP.A." → "…6.RP.A").
-    const prefix = longestCommonPrefix(descendantNotations).replace(/\.$/, '');
+    const prefix = longestCommonPrefix(descendantNotations);
 
     if (prefix.length >= 4 && !used.has(prefix)) {
       claim(record.id, prefix, record.asnIdentifier);
