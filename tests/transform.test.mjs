@@ -45,3 +45,30 @@ test('duplicate notations across sets merge with grade band', () => {
   assert.equal(std.grade, '6-7');
   assert.equal(standards.filter(s => s.id === 'CCSS.Math.Content.6.RP.A.1').length, 1);
 });
+
+test('parent cycle in path building throws naming the offending id, instead of looping forever', () => {
+  const cyclicSet = {
+    id: 'cyclic-test-set',
+    title: 'Grade 6',
+    subject: 'Mathematics',
+    standards: {
+      A1: {
+        id: 'A1', asnIdentifier: 'SA1', position: 1000, depth: 0,
+        parentId: 'B1', ancestorIds: ['B1'],
+        statementNotation: 'CCSS.Math.Content.6.X', statementLabel: 'Standard',
+        description: 'A points at B', comments: [],
+      },
+      B1: {
+        id: 'B1', asnIdentifier: 'SB1', position: 2000, depth: 0,
+        parentId: 'A1', ancestorIds: ['A1'],
+        statementNotation: 'CCSS.Math.Content.6.Y', statementLabel: 'Standard',
+        description: 'B points at A', comments: [],
+      },
+    },
+  };
+
+  assert.throws(
+    () => transformFramework(mathFw, [{ setSlug: 'grade-06', data: cyclicSet }]),
+    err => err instanceof Error && /CCSS\.Math\.Content\.6\.[XY]/.test(err.message),
+  );
+});

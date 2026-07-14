@@ -1,6 +1,6 @@
 import { slugify } from './lib.mjs';
 
-const DEPTH_LEVELS = {
+export const DEPTH_LEVELS = {
   ngss: ['topic', 'group', 'performance-expectation', 'foundation-element'],
   'ccss-math': ['category-or-domain', 'cluster', 'standard', 'component'],
   'ccss-ela': ['section', 'sub-group', 'standard', 'component'],

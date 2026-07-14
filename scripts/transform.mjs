@@ -1,12 +1,6 @@
 import { existsSync } from 'node:fs';
 import { FRAMEWORKS, API, normalizeGrade, gradeBand, writeJson, readJson } from './lib.mjs';
-import { deriveIds, classifyNgss, levelFor, dimensionType } from './transform-lib.mjs';
-
-const DEPTH_LEVELS = {
-  ngss: ['topic', 'group', 'performance-expectation', 'foundation-element'],
-  'ccss-math': ['category-or-domain', 'cluster', 'standard', 'component'],
-  'ccss-ela': ['section', 'sub-group', 'standard', 'component'],
-};
+import { deriveIds, classifyNgss, levelFor, dimensionType, DEPTH_LEVELS } from './transform-lib.mjs';
 
 const EXTENSION_FILES = {
   ngss: ['extensions/ngss-dimensions.json'],
@@ -115,7 +109,14 @@ export function transformFramework(fw, rawSets) {
   for (const s of all) {
     s.children = [...new Set(s.children)].sort();
     const path = [];
-    for (let p = s.parent; p && byId.has(p); p = byId.get(p).parent) path.unshift(p);
+    const seen = new Set([s.id]);
+    for (let p = s.parent; p && byId.has(p); p = byId.get(p).parent) {
+      if (seen.has(p) || seen.size > 25) {
+        throw new Error(`transformFramework: cycle (or excessive depth) detected in parent chain at id "${p}"`);
+      }
+      seen.add(p);
+      path.unshift(p);
+    }
     s.path = path;
   }
 
