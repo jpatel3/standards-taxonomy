@@ -1,0 +1,47 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { transformFramework } from '../scripts/transform.mjs';
+import { readJson, FRAMEWORKS } from '../scripts/lib.mjs';
+
+const mathFw = FRAMEWORKS.find(f => f.id === 'ccss-math');
+const ngssFw = FRAMEWORKS.find(f => f.id === 'ngss');
+
+test('math fixture: hierarchy, derived cluster id, component linkage', () => {
+  const { standards } = transformFramework(mathFw, [{ setSlug: 'grade-06', data: readJson('tests/fixtures/mini-math-set.json') }]);
+  const byId = Object.fromEntries(standards.map(s => [s.id, s]));
+  const cluster = byId['CCSS.Math.Content.6.RP.A'];
+  assert.ok(cluster, 'derived cluster id exists');
+  assert.equal(cluster.parent, 'CCSS.Math.Content.6.RP');
+  assert.deepEqual(cluster.children, ['CCSS.Math.Content.6.RP.A.1', 'CCSS.Math.Content.6.RP.A.2']);
+  const std = byId['CCSS.Math.Content.6.RP.A.2'];
+  assert.deepEqual(std.path, ['CCSS.Math.Content.6.RP', 'CCSS.Math.Content.6.RP.A']);
+  assert.equal(std.grade, '6');
+  assert.equal(std.subject, 'math');
+  assert.equal(std.framework, 'ccss-math');
+  assert.equal(byId['CCSS.Math.Content.6.RP.A.2.a'].parent, 'CCSS.Math.Content.6.RP.A.2');
+});
+
+test('ngss fixture: group dropped, PE reparented to topic, foundations to extension, notes from comments', () => {
+  const { standards, dimensions } = transformFramework(ngssFw, [{ setSlug: 'grades-06-07-08', data: readJson('tests/fixtures/mini-ngss-set.json') }]);
+  const byId = Object.fromEntries(standards.map(s => [s.id, s]));
+  assert.deepEqual(Object.keys(byId).sort(), ['MS-PS1', 'MS-PS1-1']);
+  assert.equal(byId['MS-PS1-1'].parent, 'MS-PS1');
+  assert.deepEqual(byId['MS-PS1'].children, ['MS-PS1-1']);
+  assert.equal(byId['MS-PS1-1'].grade, '6-8');
+  assert.match(byId['MS-PS1-1'].notes, /Clarification Statement/);
+  assert.match(byId['MS-PS1-1'].notes, /Assessment Boundary/);
+  assert.equal(dimensions.dimensions.length, 2);
+  assert.deepEqual(dimensions.links, [{ pe: 'MS-PS1-1', dimensions: ['PS1.A.6-8.1', 'SEP.2.6-8.3'] }]);
+  assert.equal(dimensions.dimensions.find(d => d.id === 'SEP.2.6-8.3').type, 'sep');
+});
+
+test('duplicate notations across sets merge with grade band', () => {
+  const raw = readJson('tests/fixtures/mini-math-set.json');
+  const { standards } = transformFramework(mathFw, [
+    { setSlug: 'grade-06', data: raw },
+    { setSlug: 'grade-07', data: raw },
+  ]);
+  const std = standards.find(s => s.id === 'CCSS.Math.Content.6.RP.A.1');
+  assert.equal(std.grade, '6-7');
+  assert.equal(standards.filter(s => s.id === 'CCSS.Math.Content.6.RP.A.1').length, 1);
+});

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/OWNER/standards-taxonomy/main/schema/frameworks.schema.json",
+  "title": "Framework registry",
+  "type": "object",
+  "required": ["frameworks"],
+  "additionalProperties": false,
+  "properties": {
+    "frameworks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "publisher", "subject", "license", "hierarchyLevels", "standardsFile", "extensionFiles", "source"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "publisher": { "type": "string" },
+          "subject": { "enum": ["science", "math", "ela"] },
+          "license": { "type": "string" },
+          "hierarchyLevels": { "type": "array", "items": { "type": "string" } },
+          "standardsFile": { "type": "string" },
+          "extensionFiles": { "type": "array", "items": { "type": "string" } },
+          "source": { "type": "object" }
+        }
+      }
+    }
+  }
+}
