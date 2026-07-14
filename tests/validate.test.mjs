@@ -9,7 +9,7 @@ import { validate } from '../scripts/validate.mjs';
 function makeDataset(dir, mutate = x => x) {
   const std = (id, extra = {}) => ({ id, framework: 'ngss', grade: '6-8', subject: 'science', level: 'performance-expectation', path: [], parent: null, children: [], statement: 'S', notes: null, ...extra });
   const d = mutate({
-    'frameworks.json': { frameworks: [{ id: 'ngss', name: 'N', publisher: 'P', subject: 'science', license: 'L', hierarchyLevels: ['topic'], standardsFile: 'standards/ngss.json', extensionFiles: ['extensions/ngss-dimensions.json'], source: {} }, { id: 'ccss-math', name: 'M', publisher: 'P', subject: 'math', license: 'L', hierarchyLevels: [], standardsFile: 'standards/ccss-math.json', extensionFiles: [], source: {} }, { id: 'ccss-ela', name: 'E', publisher: 'P', subject: 'ela', license: 'L', hierarchyLevels: [], standardsFile: 'standards/ccss-ela.json', extensionFiles: ['extensions/ccss-ela-anchors.json'], source: {} }] },
+    'frameworks.json': { frameworks: [{ id: 'ngss', name: 'N', publisher: 'P', subject: 'science', license: 'L', hierarchyLevels: ['topic', 'performance-expectation'], standardsFile: 'standards/ngss.json', extensionFiles: ['extensions/ngss-dimensions.json'], source: {} }, { id: 'ccss-math', name: 'M', publisher: 'P', subject: 'math', license: 'L', hierarchyLevels: ['standard'], standardsFile: 'standards/ccss-math.json', extensionFiles: [], source: {} }, { id: 'ccss-ela', name: 'E', publisher: 'P', subject: 'ela', license: 'L', hierarchyLevels: ['standard'], standardsFile: 'standards/ccss-ela.json', extensionFiles: ['extensions/ccss-ela-anchors.json'], source: {} }] },
     'standards/ngss.json': { framework: 'ngss', standards: [std('MS-PS1', { level: 'topic', children: ['MS-PS1-1'] }), std('MS-PS1-1', { parent: 'MS-PS1', path: ['MS-PS1'] })] },
     'standards/ccss-math.json': { framework: 'ccss-math', standards: [std('CCSS.Math.Content.6.RP.A.1', { framework: 'ccss-math', subject: 'math', grade: '6', level: 'standard' })] },
     'standards/ccss-ela.json': { framework: 'ccss-ela', standards: [std('CCSS.ELA-Literacy.RI.6.1', { framework: 'ccss-ela', subject: 'ela', grade: '6', level: 'standard' })] },
@@ -43,6 +43,15 @@ test('duplicate id → error', () => {
   });
   const { errors } = validate({ dataDir: dir, checkCounts: false, checkManifest: false });
   assert.ok(errors.some(e => /duplicate/i.test(e)), errors.join('\n'));
+});
+
+test('standard level not in framework\'s hierarchyLevels → error', () => {
+  const dir = makeDataset(mkdtempSync(join(tmpdir(), 'val-')), d => {
+    d['standards/ngss.json'].standards[0].level = 'bogus-level';
+    return d;
+  });
+  const { errors } = validate({ dataDir: dir, checkCounts: false, checkManifest: false });
+  assert.ok(errors.some(e => /hierarchyLevels/.test(e) && e.includes('bogus-level')), errors.join('\n'));
 });
 
 test('bad grade pattern → error', () => {

@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { FRAMEWORKS, API, normalizeGrade, gradeBand, writeJson, readJson } from './lib.mjs';
-import { deriveIds, classifyNgss, levelFor, dimensionType, DEPTH_LEVELS } from './transform-lib.mjs';
+import { deriveIds, classifyNgss, levelFor, dimensionType, deriveHierarchyLevels } from './transform-lib.mjs';
 
 const CORRECTIONS_PATH = 'data/corrections.json';
 
@@ -230,7 +230,7 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
       publisher: fw.publisher,
       subject: fw.subject,
       license: fw.license,
-      hierarchyLevels: DEPTH_LEVELS[fw.id],
+      hierarchyLevels: deriveHierarchyLevels(standards),
       standardsFile: `standards/${fw.id}.json`,
       extensionFiles: EXTENSION_FILES[fw.id],
       source: { api: API, setIds: fw.setIds, retrieved },

@@ -65,16 +65,22 @@ export function validate({ dataDir = 'data', checkCounts = true, checkManifest =
   };
   for (const fw of fwFile.frameworks ?? []) checkShape(fw, { required: FRAMEWORK_FIELDS, where: `frameworks.json[${fw?.id ?? '?'}]` });
 
+  const hierarchyLevelsByFw = new Map((fwFile.frameworks ?? []).map(fw => [fw.id, new Set(fw.hierarchyLevels ?? [])]));
+
   const allByFile = {};
   for (const [p, f] of Object.entries(files)) {
     const fwId = p.match(/standards\/(.+)\.json/)[1];
     if (f.framework !== fwId) err(`${p}: framework field ${f.framework} != ${fwId}`);
+    const allowedLevels = hierarchyLevelsByFw.get(fwId);
     const byId = new Map();
     for (const s of f.standards) {
       checkStandardShape(s, p);
       if (byId.has(s.id)) err(`${p}: duplicate id ${s.id}`);
       byId.set(s.id, s);
       if (s.framework !== fwId) err(`${p} ${s.id}: wrong framework`);
+      if (allowedLevels && s.level != null && !allowedLevels.has(s.level)) {
+        err(`${p} ${s.id}: level "${s.level}" not in frameworks.json hierarchyLevels for ${fwId}`);
+      }
     }
     for (const s of f.standards) {
       if (s.parent !== null && !byId.has(s.parent)) err(`${p} ${s.id}: dangling parent ${s.parent}`);

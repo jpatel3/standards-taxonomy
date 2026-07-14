@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { deriveIds, classifyNgss, dimensionType, levelFor } from '../scripts/transform-lib.mjs';
+import { deriveIds, classifyNgss, dimensionType, levelFor, deriveHierarchyLevels } from '../scripts/transform-lib.mjs';
 import { readJson } from '../scripts/lib.mjs';
 
 const math = Object.values(readJson('tests/fixtures/mini-math-set.json').standards);
@@ -102,4 +102,34 @@ test('levelFor prefers statementLabel, falls back to depth name', () => {
   assert.equal(levelFor({ statementLabel: 'Performance Expectation', depth: 2 }, 'ngss'), 'performance-expectation');
   assert.equal(levelFor({ statementLabel: null, depth: 1 }, 'ccss-math'), 'cluster');
   assert.equal(levelFor({ statementLabel: null, depth: 9 }, 'ccss-ela'), 'node');
+});
+
+test('deriveHierarchyLevels orders levels root -> leaf by shallowest observed depth, ties broken alphabetically', () => {
+  // Mirrors real ccss-math shape: two depth-0 roots ("category-or-domain" for
+  // HS categories, "domain" for grade-band domains) that both eventually
+  // reach "standard" then "component"; "cluster" only appears under "domain".
+  const standards = [
+    { level: 'domain', path: [] },
+    { level: 'category-or-domain', path: [] },
+    { level: 'cluster', path: ['x'] },
+    { level: 'standard', path: ['x', 'y'] }, // via domain -> cluster -> standard
+    { level: 'standard', path: ['z'] }, // via category-or-domain -> standard directly
+    { level: 'component', path: ['x', 'y', 'z'] },
+  ];
+  assert.deepEqual(
+    deriveHierarchyLevels(standards),
+    ['category-or-domain', 'domain', 'cluster', 'standard', 'component'],
+  );
+});
+
+test('deriveHierarchyLevels: single-branch tree (e.g. NGSS) yields depth order', () => {
+  const standards = [
+    { level: 'performance-expectation', path: ['MS-PS1'] },
+    { level: 'disciplinary-core-idea', path: [] },
+  ];
+  assert.deepEqual(deriveHierarchyLevels(standards), ['disciplinary-core-idea', 'performance-expectation']);
+});
+
+test('deriveHierarchyLevels: empty input yields empty array', () => {
+  assert.deepEqual(deriveHierarchyLevels([]), []);
 });

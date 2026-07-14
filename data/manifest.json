@@ -33,9 +33,9 @@
       "sha256": "4a334bf95ec7406ddb4027503934a07326e33f8a06e77a523b6506d500eb4dbb"
     },
     "frameworks.json": {
-      "bytes": 4266,
+      "bytes": 4254,
       "records": 3,
-      "sha256": "8d6717c1678048a7c7f99cf1fd50c0a10aac93fd893640bafb8b85100e24add7"
+      "sha256": "fb95a05b16f52f8d81fc0d92c2d925b1d684fa52ddedba04357a516419ca5b24"
     },
     "standards/ccss-ela.json": {
       "bytes": 567891,

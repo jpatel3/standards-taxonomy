@@ -11,6 +11,26 @@ export function levelFor(record, frameworkId) {
   return DEPTH_LEVELS[frameworkId]?.[record.depth] ?? 'node';
 }
 
+// Derives a framework's `hierarchyLevels` (root -> leaf) from the `level`
+// values actually emitted onto its transformed standards, rather than from a
+// hand-maintained constant that can silently drift from what levelFor()
+// really produces (e.g. DEPTH_LEVELS above is a depth-index fallback table,
+// but most real records get their level from `statementLabel` instead, so
+// DEPTH_LEVELS alone is not a reliable list of what's actually emitted).
+//
+// Each distinct level is ordered by the shallowest `path.length` (depth) at
+// which it's ever observed, root first; levels tied at the same shallowest
+// depth are ordered alphabetically for a stable, deterministic result.
+export function deriveHierarchyLevels(standards) {
+  const minDepth = new Map();
+  for (const s of standards) {
+    const depth = s.path.length;
+    const cur = minDepth.get(s.level);
+    if (cur === undefined || depth < cur) minDepth.set(s.level, depth);
+  }
+  return [...minDepth.keys()].sort((a, b) => (minDepth.get(a) - minDepth.get(b)) || a.localeCompare(b));
+}
+
 export function dimensionType(notation) {
   if (/^SEP\./.test(notation)) return 'sep';
   if (/^CCC?\./.test(notation)) return 'ccc';

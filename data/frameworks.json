@@ -5,10 +5,8 @@
         "extensions/ngss-dimensions.json"
       ],
       "hierarchyLevels": [
-        "topic",
-        "group",
-        "performance-expectation",
-        "foundation-element"
+        "disciplinary-core-idea",
+        "performance-expectation"
       ],
       "id": "ngss",
       "license": "Free use with attribution; see NOTICE.md",
@@ -35,6 +33,7 @@
       "extensionFiles": [],
       "hierarchyLevels": [
         "category-or-domain",
+        "domain",
         "cluster",
         "standard",
         "component"
