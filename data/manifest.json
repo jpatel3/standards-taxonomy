@@ -1,0 +1,58 @@
+{
+  "counts": {
+    "anchor-links": 526,
+    "anchors": 36,
+    "ccss-ela-standards": 1107,
+    "ccss-math-standards": 723,
+    "corrections": 21,
+    "crosswalk-edges": 701,
+    "dimension-links": 208,
+    "dimensions": 577,
+    "ngss-performance-expectations": 208,
+    "ngss-standards": 269
+  },
+  "files": {
+    "corrections.json": {
+      "bytes": 10371,
+      "records": 21,
+      "sha256": "2a453375c911d41d535c80212d8c0c0a31d0c250f5ea05066450e7b51df87177"
+    },
+    "crosswalks.json": {
+      "bytes": 147792,
+      "records": 701,
+      "sha256": "0e12a1c8ae99d4dbbcbc913c7d6a410cf440d8f6c81aa51c84f967d3097ab675"
+    },
+    "extensions/ccss-ela-anchors.json": {
+      "bytes": 134965,
+      "records": 36,
+      "sha256": "330d05d7145da58c3ba1935c1b7eb7f8122706f138a85e0dd57494520ff12c9c"
+    },
+    "extensions/ngss-dimensions.json": {
+      "bytes": 179425,
+      "records": 577,
+      "sha256": "4a334bf95ec7406ddb4027503934a07326e33f8a06e77a523b6506d500eb4dbb"
+    },
+    "frameworks.json": {
+      "bytes": 4266,
+      "records": 3,
+      "sha256": "8d6717c1678048a7c7f99cf1fd50c0a10aac93fd893640bafb8b85100e24add7"
+    },
+    "standards/ccss-ela.json": {
+      "bytes": 567891,
+      "records": 1107,
+      "sha256": "79b3afee2f3c75007466a9112e1682ddaf1bf967e0f793bfc1f4903a764d7746"
+    },
+    "standards/ccss-math.json": {
+      "bytes": 418287,
+      "records": 723,
+      "sha256": "2760db42d853f677489d6818304e403322874937430f499f691f4177b2a53fa1"
+    },
+    "standards/ngss.json": {
+      "bytes": 178032,
+      "records": 269,
+      "sha256": "91cc4c67c6ca455bf07116978e6fd6acc64853488dc27a2c12386f650ba90049"
+    }
+  },
+  "generated": "2026-07-14",
+  "version": "1.0.0"
+}
