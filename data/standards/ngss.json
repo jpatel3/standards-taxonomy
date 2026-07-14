@@ -157,7 +157,7 @@
       "path": [
         "1-PS4"
       ],
-      "statement": "Make observations to construct an evidence-based account that objects can be seen only when illuminated.",
+      "statement": "Make observations to construct an evidence-based account that objects in darkness can be seen only when illuminated.",
       "subject": "science"
     },
     {
@@ -171,7 +171,7 @@
       "path": [
         "1-PS4"
       ],
-      "statement": "Plan and conduct an investigation to determine the effect of placing objects made with different materials in the path of a beam of light.",
+      "statement": "Plan and conduct investigations to determine the effect of placing objects made with different materials in the path of a beam of light.",
       "subject": "science"
     },
     {
@@ -1106,7 +1106,7 @@
       "path": [
         "5-ESS1"
       ],
-      "statement": "Support an argument that differences in the apparent brightness of the sun compared to other stars is due to their relative distances from Earth.",
+      "statement": "Support an argument that the apparent brightness of the sun and stars is due to their relative distances from the Earth.",
       "subject": "science"
     },
     {
@@ -1163,7 +1163,7 @@
       "path": [
         "5-ESS2"
       ],
-      "statement": "Describe and graph the amounts and percentages of water and fresh water in various reservoirs to provide evidence about the distribution of water on Earth.",
+      "statement": "Describe and graph the amounts of salt water and fresh water in various reservoirs to provide evidence about the distribution of water on Earth.",
       "subject": "science"
     },
     {
@@ -1376,7 +1376,7 @@
       "path": [
         "5-PS3"
       ],
-      "statement": "Use models to describe that energy in animals' food (used for body repair, growth, motion, and to maintain body warmth) was once energy from the sun.",
+      "statement": "Use models to describe that energy in animals’ food (used for body repair, growth, and motion and to maintain body warmth) was once energy from the sun.",
       "subject": "science"
     },
     {
@@ -1555,7 +1555,7 @@
       "path": [
         "HS-ESS2"
       ],
-      "statement": "Use a model to describe how variations in the flow of energy into and out of Earth systems result in changes in climate.",
+      "statement": "Use a model to describe how variations in the flow of energy into and out of Earth’s systems result in changes in climate.",
       "subject": "science"
     },
     {
@@ -1597,7 +1597,7 @@
       "path": [
         "HS-ESS2"
       ],
-      "statement": "Construct an argument based on evidence about the simultaneous coevolution of Earth systems and life on Earth.",
+      "statement": "Construct an argument based on evidence about the simultaneous coevolution of Earth’s systems and life on Earth.",
       "subject": "science"
     },
     {
@@ -1658,7 +1658,7 @@
       "path": [
         "HS-ESS3"
       ],
-      "statement": "Create a computational simulation to illustrate the relationships among management of natural resources, the sustainability of human populations, and biodiversity.",
+      "statement": "Create a computational simulation to illustrate the relationships among the management of natural resources, the sustainability of human populations, and biodiversity.",
       "subject": "science"
     },
     {
@@ -1686,7 +1686,7 @@
       "path": [
         "HS-ESS3"
       ],
-      "statement": "Analyze geoscience data and the results from global climate models to make an evidence-based forecast of the current rate of global or regional climate change and associated future impacts to Earth systems.",
+      "statement": "Analyze geoscience data and the results from global climate models to make an evidence-based forecast of the current rate of global or regional climate change and associated future impacts to Earth's systems.",
       "subject": "science"
     },
     {
@@ -1968,7 +1968,7 @@
       "path": [
         "HS-LS2"
       ],
-      "statement": "Use a mathematical representation to support claims for the cycling of matter and flow of energy among organisms in an ecosystem.",
+      "statement": "Use mathematical representations to support claims for the cycling of matter and flow of energy among organisms in an ecosystem.",
       "subject": "science"
     },
     {
@@ -1996,7 +1996,7 @@
       "path": [
         "HS-LS2"
       ],
-      "statement": "Evaluate the claims, evidence, and reasoning that the complex interactions in ecosystems maintain relatively consistent numbers and types of organisms in stable conditions, but changing conditions may result in a new ecosystem.",
+      "statement": "Evaluate claims, evidence, and reasoning that the complex interactions in ecosystems maintain relatively consistent numbers and types of organisms in stable conditions, but changing conditions may result in a new ecosystem.",
       "subject": "science"
     },
     {
@@ -2024,7 +2024,7 @@
       "path": [
         "HS-LS2"
       ],
-      "statement": "Evaluate the evidence for the role of group behavior on individual and species' chances to survive and reproduce.",
+      "statement": "Evaluate evidence for the role of group behavior on individual and species’ chances to survive and reproduce.",
       "subject": "science"
     },
     {
@@ -2379,7 +2379,7 @@
       "path": [
         "HS-PS2"
       ],
-      "statement": "Apply scientific and engineering ideas to design, evaluate, and refine a device that minimizes the force on a macroscopic object during a collision.",
+      "statement": "Apply science and engineering ideas to design, evaluate, and refine a device that minimizes the force on a macroscopic object during a collision.*",
       "subject": "science"
     },
     {
@@ -2467,7 +2467,7 @@
       "path": [
         "HS-PS3"
       ],
-      "statement": "Develop and use models to illustrate that energy at the macroscopic scale can be accounted for as either motions of particles or energy stored in fields.",
+      "statement": "Develop and use models to illustrate that energy at the macroscopic scale can be accounted for as a combination of energy associated with the motion of particles (objects) and energy associated with the relative positions of particles (objects).",
       "subject": "science"
     },
     {
@@ -2555,7 +2555,7 @@
       "path": [
         "HS-PS4"
       ],
-      "statement": "Evaluate questions about the advantages of using a digital transmission and storage of information.",
+      "statement": "Evaluate questions about the advantages of using digital transmission and storage of information.",
       "subject": "science"
     },
     {
@@ -2728,7 +2728,7 @@
       "path": [
         "K-ESS3"
       ],
-      "statement": "Use a model to represent the relationship between the needs of different plants or animals (including humans) and the places they live.",
+      "statement": "Use a model to represent the relationship between the needs of different plants and animals (including humans) and the places they live.",
       "subject": "science"
     },
     {
@@ -2870,7 +2870,7 @@
       "path": [
         "K-PS3"
       ],
-      "statement": "Use tools and materials to design and build a structure that will reduce the warming effect of sunlight on an area.",
+      "statement": "Use tools and materials provided to design and build a structure that will reduce the warming effect of sunlight on Earth’s surface.*",
       "subject": "science"
     },
     {
@@ -3032,7 +3032,7 @@
       "path": [
         "MS-ESS2"
       ],
-      "statement": "Collect data to provide evidence for how the motions and complex interactions of air masses results in changes in weather conditions.",
+      "statement": "Collect data to provide evidence for how the motions and complex interactions of air masses result in changes in weather conditions.",
       "subject": "science"
     },
     {
@@ -3256,7 +3256,7 @@
       "path": [
         "MS-LS1"
       ],
-      "statement": "Develop and use a model to describe the function of a cell as a whole and ways parts of cells contribute to the function.",
+      "statement": "Develop and use a model to describe the function of a cell as a whole and ways the parts of cells contribute to the function.",
       "subject": "science"
     },
     {
@@ -3560,7 +3560,7 @@
       "path": [
         "MS-LS4"
       ],
-      "statement": "Gather and synthesize information about the technologies that have changed the way humans influence the inheritance of desired traits in organisms.",
+      "statement": "Gather and synthesize information about technologies that have changed the way humans influence the inheritance of desired traits in organisms.",
       "subject": "science"
     },
     {
@@ -3911,7 +3911,7 @@
       "path": [
         "MS-PS4"
       ],
-      "statement": "Integrate qualitative scientific and technical information to support the claim that digitized signals (sent as wave pulses) are a more reliable way to encode and transmit information.",
+      "statement": "Integrate qualitative scientific and technical information to support the claim that digitized signals are a more reliable way to encode and transmit information than analog signals.",
       "subject": "science"
     }
   ]

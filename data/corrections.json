@@ -1,0 +1,151 @@
+{
+  "corrections": [
+    {
+      "field": "statement",
+      "id": "1-PS4-2",
+      "official": "Make observations to construct an evidence-based account that objects in darkness can be seen only when illuminated.",
+      "replaced": "Make observations to construct an evidence-based account that objects can be seen only when illuminated.",
+      "source": "https://www.nextgenscience.org/pe/1-ps4-2-waves-and-their-applications-technologies-information-transfer"
+    },
+    {
+      "field": "statement",
+      "id": "1-PS4-3",
+      "official": "Plan and conduct investigations to determine the effect of placing objects made with different materials in the path of a beam of light.",
+      "replaced": "Plan and conduct an investigation to determine the effect of placing objects made with different materials in the path of a beam of light.",
+      "source": "https://www.nextgenscience.org/pe/1-ps4-3-waves-and-their-applications-technologies-information-transfer"
+    },
+    {
+      "field": "statement",
+      "id": "5-ESS1-1",
+      "official": "Support an argument that the apparent brightness of the sun and stars is due to their relative distances from the Earth.",
+      "replaced": "Support an argument that differences in the apparent brightness of the sun compared to other stars is due to their relative distances from Earth.",
+      "source": "https://www.nextgenscience.org/pe/5-ess1-1-earths-place-universe"
+    },
+    {
+      "field": "statement",
+      "id": "5-ESS2-2",
+      "official": "Describe and graph the amounts of salt water and fresh water in various reservoirs to provide evidence about the distribution of water on Earth.",
+      "replaced": "Describe and graph the amounts and percentages of water and fresh water in various reservoirs to provide evidence about the distribution of water on Earth.",
+      "source": "https://www.nextgenscience.org/pe/5-ess2-2-earths-systems"
+    },
+    {
+      "field": "statement",
+      "id": "5-PS3-1",
+      "official": "Use models to describe that energy in animals’ food (used for body repair, growth, and motion and to maintain body warmth) was once energy from the sun.",
+      "replaced": "Use models to describe that energy in animals' food (used for body repair, growth, motion, and to maintain body warmth) was once energy from the sun.",
+      "source": "https://www.nextgenscience.org/pe/5-ps3-1-energy"
+    },
+    {
+      "field": "statement",
+      "id": "HS-ESS2-4",
+      "official": "Use a model to describe how variations in the flow of energy into and out of Earth’s systems result in changes in climate.",
+      "replaced": "Use a model to describe how variations in the flow of energy into and out of Earth systems result in changes in climate.",
+      "source": "https://www.nextgenscience.org/pe/hs-ess2-4-earths-systems"
+    },
+    {
+      "field": "statement",
+      "id": "HS-ESS2-7",
+      "official": "Construct an argument based on evidence about the simultaneous coevolution of Earth’s systems and life on Earth.",
+      "replaced": "Construct an argument based on evidence about the simultaneous coevolution of Earth systems and life on Earth.",
+      "source": "https://www.nextgenscience.org/pe/hs-ess2-7-earths-systems"
+    },
+    {
+      "field": "statement",
+      "id": "HS-ESS3-3",
+      "official": "Create a computational simulation to illustrate the relationships among the management of natural resources, the sustainability of human populations, and biodiversity.",
+      "replaced": "Create a computational simulation to illustrate the relationships among management of natural resources, the sustainability of human populations, and biodiversity.",
+      "source": "https://www.nextgenscience.org/pe/hs-ess3-3-earth-and-human-activity"
+    },
+    {
+      "field": "statement",
+      "id": "HS-ESS3-5",
+      "official": "Analyze geoscience data and the results from global climate models to make an evidence-based forecast of the current rate of global or regional climate change and associated future impacts to Earth's systems.",
+      "replaced": "Analyze geoscience data and the results from global climate models to make an evidence-based forecast of the current rate of global or regional climate change and associated future impacts to Earth systems.",
+      "source": "https://www.nextgenscience.org/pe/hs-ess3-5-earth-and-human-activity"
+    },
+    {
+      "field": "statement",
+      "id": "HS-LS2-4",
+      "official": "Use mathematical representations to support claims for the cycling of matter and flow of energy among organisms in an ecosystem.",
+      "replaced": "Use a mathematical representation to support claims for the cycling of matter and flow of energy among organisms in an ecosystem.",
+      "source": "https://www.nextgenscience.org/pe/hs-ls2-4-ecosystems-interactions-energy-and-dynamics"
+    },
+    {
+      "field": "statement",
+      "id": "HS-LS2-6",
+      "official": "Evaluate claims, evidence, and reasoning that the complex interactions in ecosystems maintain relatively consistent numbers and types of organisms in stable conditions, but changing conditions may result in a new ecosystem.",
+      "replaced": "Evaluate the claims, evidence, and reasoning that the complex interactions in ecosystems maintain relatively consistent numbers and types of organisms in stable conditions, but changing conditions may result in a new ecosystem.",
+      "source": "https://www.nextgenscience.org/pe/hs-ls2-6-ecosystems-interactions-energy-and-dynamics"
+    },
+    {
+      "field": "statement",
+      "id": "HS-LS2-8",
+      "official": "Evaluate evidence for the role of group behavior on individual and species’ chances to survive and reproduce.",
+      "replaced": "Evaluate the evidence for the role of group behavior on individual and species' chances to survive and reproduce.",
+      "source": "https://www.nextgenscience.org/pe/hs-ls2-8-ecosystems-interactions-energy-and-dynamics"
+    },
+    {
+      "field": "statement",
+      "id": "HS-PS2-3",
+      "official": "Apply science and engineering ideas to design, evaluate, and refine a device that minimizes the force on a macroscopic object during a collision.*",
+      "replaced": "Apply scientific and engineering ideas to design, evaluate, and refine a device that minimizes the force on a macroscopic object during a collision.",
+      "source": "https://www.nextgenscience.org/pe/hs-ps2-3-motion-and-stability-forces-and-interactions"
+    },
+    {
+      "field": "statement",
+      "id": "HS-PS3-2",
+      "official": "Develop and use models to illustrate that energy at the macroscopic scale can be accounted for as a combination of energy associated with the motion of particles (objects) and energy associated with the relative positions of particles (objects).",
+      "replaced": "Develop and use models to illustrate that energy at the macroscopic scale can be accounted for as either motions of particles or energy stored in fields.",
+      "source": "https://www.nextgenscience.org/pe/hs-ps3-2-energy"
+    },
+    {
+      "field": "statement",
+      "id": "HS-PS4-2",
+      "official": "Evaluate questions about the advantages of using digital transmission and storage of information.",
+      "replaced": "Evaluate questions about the advantages of using a digital transmission and storage of information.",
+      "source": "https://www.nextgenscience.org/pe/hs-ps4-2-waves-and-their-applications-technologies-information-transfer"
+    },
+    {
+      "field": "statement",
+      "id": "K-ESS3-1",
+      "official": "Use a model to represent the relationship between the needs of different plants and animals (including humans) and the places they live.",
+      "replaced": "Use a model to represent the relationship between the needs of different plants or animals (including humans) and the places they live.",
+      "source": "https://www.nextgenscience.org/pe/k-ess3-1-earth-and-human-activity"
+    },
+    {
+      "field": "statement",
+      "id": "K-PS3-2",
+      "official": "Use tools and materials provided to design and build a structure that will reduce the warming effect of sunlight on Earth’s surface.*",
+      "replaced": "Use tools and materials to design and build a structure that will reduce the warming effect of sunlight on an area.",
+      "source": "https://www.nextgenscience.org/pe/k-ps3-2-energy"
+    },
+    {
+      "field": "statement",
+      "id": "MS-ESS2-5",
+      "official": "Collect data to provide evidence for how the motions and complex interactions of air masses result in changes in weather conditions.",
+      "replaced": "Collect data to provide evidence for how the motions and complex interactions of air masses results in changes in weather conditions.",
+      "source": "https://www.nextgenscience.org/pe/ms-ess2-5-earths-systems"
+    },
+    {
+      "field": "statement",
+      "id": "MS-LS1-2",
+      "official": "Develop and use a model to describe the function of a cell as a whole and ways the parts of cells contribute to the function.",
+      "replaced": "Develop and use a model to describe the function of a cell as a whole and ways parts of cells contribute to the function.",
+      "source": "https://www.nextgenscience.org/pe/ms-ls1-2-molecules-organisms-structures-and-processes"
+    },
+    {
+      "field": "statement",
+      "id": "MS-LS4-5",
+      "official": "Gather and synthesize information about technologies that have changed the way humans influence the inheritance of desired traits in organisms.",
+      "replaced": "Gather and synthesize information about the technologies that have changed the way humans influence the inheritance of desired traits in organisms.",
+      "source": "https://www.nextgenscience.org/pe/ms-ls4-5-biological-evolution-unity-and-diversity"
+    },
+    {
+      "field": "statement",
+      "id": "MS-PS4-3",
+      "official": "Integrate qualitative scientific and technical information to support the claim that digitized signals are a more reliable way to encode and transmit information than analog signals.",
+      "replaced": "Integrate qualitative scientific and technical information to support the claim that digitized signals (sent as wave pulses) are a more reliable way to encode and transmit information.",
+      "source": "https://www.nextgenscience.org/pe/ms-ps4-3-waves-and-their-applications-technologies-information-transfer"
+    }
+  ]
+}
