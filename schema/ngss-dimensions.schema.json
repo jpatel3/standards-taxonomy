@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NGSS three-dimensions extension",
+  "type": "object",
+  "required": ["dimensions", "links"],
+  "additionalProperties": false,
+  "properties": {
+    "dimensions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "type": { "enum": ["sep", "ccc", "dci"] },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["pe", "dimensions"],
+        "additionalProperties": false,
+        "properties": {
+          "pe": { "type": "string" },
+          "dimensions": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+        }
+      }
+    }
+  }
+}

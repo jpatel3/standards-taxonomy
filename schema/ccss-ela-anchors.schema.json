@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CCSS ELA anchor standards extension",
+  "type": "object",
+  "required": ["anchors", "links"],
+  "additionalProperties": false,
+  "properties": {
+    "anchors": { "type": "array", "items": { "$ref": "./standards.schema.json#/properties/standards/items" } },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["standard", "anchor", "source"],
+        "additionalProperties": false,
+        "properties": {
+          "standard": { "type": "string" },
+          "anchor": { "type": "string" },
+          "source": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}
