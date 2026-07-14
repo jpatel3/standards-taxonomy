@@ -1,0 +1,866 @@
+<title>K-12 Standards Taxonomy Explorer</title>
+<style>
+  /* ============================================================
+     K-12 Standards Taxonomy Explorer
+     Self-contained, dependency-free. No external resources.
+     Theme via tokens: prefers-color-scheme default + data-theme override.
+     Accent tracks the active framework (data-fw on :root).
+     ============================================================ */
+
+  /* --- Neutrals + framework hues: LIGHT (default) --- */
+  :root {
+    color-scheme: light dark;
+
+    --bg:            #eef0f4;
+    --surface:       #ffffff;
+    --surface-2:     #f4f6f9;
+    --border:        #dde1e8;
+    --border-strong: #c6ccd8;
+    --ink:           #1a2130;
+    --ink-2:         #515c70;
+    --ink-3:         #808b9e;
+    --shadow:        0 1px 2px rgba(20,28,44,.06), 0 8px 24px rgba(20,28,44,.06);
+    --shadow-soft:   0 1px 3px rgba(20,28,44,.07);
+
+    --fw-ngss:  #0e7c6f;
+    --fw-math:  #a45c07;
+    --fw-ela:   #6635cf;
+
+    --sep: #0e7c6f;  /* science & engineering practices */
+    --dci: #a45c07;  /* disciplinary core ideas */
+    --ccc: #6635cf;  /* crosscutting concepts */
+  }
+
+  /* --- Neutrals + hues: DARK via OS preference --- */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:            #0e1219;
+      --surface:       #161c26;
+      --surface-2:     #1c2431;
+      --border:        #2a3342;
+      --border-strong: #3a4557;
+      --ink:           #e8ecf3;
+      --ink-2:         #a6b1c3;
+      --ink-3:         #71809a;
+      --shadow:        0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+      --shadow-soft:   0 1px 3px rgba(0,0,0,.4);
+
+      --fw-ngss:  #35d0bd;
+      --fw-math:  #efac48;
+      --fw-ela:   #b49bff;
+
+      --sep: #35d0bd;
+      --dci: #efac48;
+      --ccc: #b49bff;
+    }
+  }
+
+  /* --- Explicit theme overrides (viewer toggle stamps these; must win both ways) --- */
+  :root[data-theme="light"] {
+    --bg:#eef0f4; --surface:#ffffff; --surface-2:#f4f6f9;
+    --border:#dde1e8; --border-strong:#c6ccd8;
+    --ink:#1a2130; --ink-2:#515c70; --ink-3:#808b9e;
+    --shadow:0 1px 2px rgba(20,28,44,.06), 0 8px 24px rgba(20,28,44,.06);
+    --shadow-soft:0 1px 3px rgba(20,28,44,.07);
+    --fw-ngss:#0e7c6f; --fw-math:#a45c07; --fw-ela:#6635cf;
+    --sep:#0e7c6f; --dci:#a45c07; --ccc:#6635cf;
+  }
+  :root[data-theme="dark"] {
+    --bg:#0e1219; --surface:#161c26; --surface-2:#1c2431;
+    --border:#2a3342; --border-strong:#3a4557;
+    --ink:#e8ecf3; --ink-2:#a6b1c3; --ink-3:#71809a;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+    --shadow-soft:0 1px 3px rgba(0,0,0,.4);
+    --fw-ngss:#35d0bd; --fw-math:#efac48; --fw-ela:#b49bff;
+    --sep:#35d0bd; --dci:#efac48; --ccc:#b49bff;
+  }
+
+  /* --- Accent follows active framework (lazy var() resolution picks current theme hue) --- */
+  :root                        { --accent: var(--fw-ngss); }
+  :root[data-fw="ccss-math"]   { --accent: var(--fw-math); }
+  :root[data-fw="ccss-ela"]    { --accent: var(--fw-ela); }
+
+  /* --- Reset / base --- */
+  #stx, #stx *, #stx *::before, #stx *::after { box-sizing: border-box; }
+  #stx {
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --serif: ui-serif, Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+
+    font-family: var(--sans);
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    line-height: 1.5;
+    height: 100dvh;
+    max-height: 100dvh;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    overflow: hidden;
+    font-size: 15px;
+  }
+  #stx a { color: inherit; text-decoration: none; }
+  #stx :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #stx *, #stx *::before, #stx *::after { transition: none !important; animation: none !important; }
+  }
+
+  /* --- Header --- */
+  #stx .hd {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px 24px;
+    flex-wrap: wrap;
+    padding: 18px 24px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-soft);
+    position: relative;
+    z-index: 3;
+  }
+  #stx .hd::before {
+    content: "";
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 4px; background: var(--accent);
+    transition: background .25s ease;
+  }
+  #stx .hd-titles { min-width: 0; }
+  #stx .hd-title {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(1.35rem, 1rem + 1.4vw, 1.8rem);
+    letter-spacing: -.01em;
+    margin: 0;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  #stx .hd-title .accentdot { color: var(--accent); transition: color .25s ease; }
+  #stx .hd-sub {
+    margin: 6px 0 0;
+    font-size: .82rem;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  #stx .hd-sub b { color: var(--ink); font-weight: 600; }
+  #stx .hd-actions { display: flex; align-items: center; gap: 10px; }
+  #stx .hd-repo {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: .8rem; font-weight: 500;
+    padding: 7px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    color: var(--ink-2);
+    background: var(--surface);
+    transition: border-color .15s ease, color .15s ease, background .15s ease;
+    white-space: nowrap;
+  }
+  #stx .hd-repo:hover { color: var(--ink); border-color: var(--accent); }
+  #stx .hd-repo svg { width: 16px; height: 16px; fill: currentColor; flex: none; }
+  #stx .theme-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: border-color .15s ease, color .15s ease;
+  }
+  #stx .theme-btn:hover { color: var(--ink); border-color: var(--accent); }
+  #stx .theme-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+
+  /* --- Main split --- */
+  #stx .split {
+    display: grid;
+    grid-template-columns: minmax(320px, 400px) 1fr;
+    min-height: 0;
+    overflow: hidden;
+  }
+  #stx .pane { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+  #stx .listpane { border-right: 1px solid var(--border); background: var(--surface-2); }
+
+  /* --- Controls (inside list pane) --- */
+  #stx .controls {
+    padding: 14px 14px 12px;
+    display: flex; flex-direction: column; gap: 11px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  #stx .tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+  }
+  #stx .tab {
+    appearance: none; border: 0; cursor: pointer;
+    font-family: inherit; font-size: .82rem; font-weight: 600;
+    padding: 7px 6px; border-radius: 7px;
+    background: transparent; color: var(--ink-2);
+    transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+    letter-spacing: .01em;
+  }
+  #stx .tab:hover { color: var(--ink); }
+  #stx .tab[aria-selected="true"] {
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: var(--shadow-soft);
+  }
+  #stx .filters { display: flex; gap: 9px; }
+  #stx .search { position: relative; flex: 1 1 auto; min-width: 0; }
+  #stx .search svg {
+    position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    width: 15px; height: 15px; fill: none; stroke: var(--ink-3); stroke-width: 2; pointer-events: none;
+  }
+  #stx .search input {
+    width: 100%; font-family: inherit; font-size: .85rem;
+    padding: 9px 11px 9px 33px;
+    border: 1px solid var(--border-strong); border-radius: 8px;
+    background: var(--surface); color: var(--ink);
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  #stx .search input::placeholder { color: var(--ink-3); }
+  #stx .search input:focus {
+    outline: none; border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+  #stx select {
+    font-family: inherit; font-size: .82rem; font-weight: 500;
+    padding: 9px 30px 9px 11px;
+    border: 1px solid var(--border-strong); border-radius: 8px;
+    background: var(--surface); color: var(--ink);
+    cursor: pointer; max-width: 150px;
+    appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%23808b9e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat: no-repeat; background-position: right 10px center;
+  }
+  #stx select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+
+  /* --- List --- */
+  #stx .listwrap { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; }
+  #stx .listmeta {
+    padding: 9px 16px; font-size: .72rem; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--ink-3); font-weight: 600; position: sticky; top: 0;
+    background: var(--surface-2); border-bottom: 1px solid var(--border); z-index: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  #stx .grp {
+    padding: 12px 16px 6px;
+    border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 1px;
+  }
+  #stx .grp:first-of-type { border-top: 0; }
+  #stx .grp-id {
+    font-family: var(--mono); font-size: .74rem; font-weight: 600;
+    color: var(--accent); letter-spacing: -.01em;
+    transition: color .25s ease;
+  }
+  #stx .grp-id:hover { text-decoration: underline; }
+  #stx .grp-stmt { font-size: .8rem; color: var(--ink-2); font-weight: 500; text-wrap: pretty; }
+  #stx .row {
+    display: flex; align-items: baseline; gap: 10px;
+    padding: 6px 16px 6px;
+    border-left: 3px solid transparent;
+    cursor: pointer;
+    transition: background .12s ease, border-color .12s ease;
+  }
+  #stx .row:hover { background: color-mix(in srgb, var(--accent) 8%, var(--surface-2)); }
+  #stx .row.sel {
+    background: color-mix(in srgb, var(--accent) 14%, var(--surface-2));
+    border-left-color: var(--accent);
+  }
+  #stx .row-id {
+    font-family: var(--mono); font-size: .74rem; color: var(--ink);
+    white-space: nowrap; flex: none;
+  }
+  #stx .row.sel .row-id { color: var(--accent); font-weight: 600; }
+  #stx .row-stmt {
+    font-size: .78rem; color: var(--ink-2);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1 1 auto;
+  }
+  #stx .morerow {
+    padding: 12px 16px; margin: 4px 0;
+    font-size: .78rem; color: var(--ink-2); text-align: center;
+    background: var(--surface-2); border-top: 1px solid var(--border);
+  }
+  #stx .morerow b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  #stx .empty { padding: 40px 20px; text-align: center; color: var(--ink-3); font-size: .85rem; }
+
+  /* --- Detail pane --- */
+  #stx .detailpane { background: var(--bg); }
+  #stx .detailwrap { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 26px 30px 60px; }
+  #stx .detail { max-width: 72ch; margin: 0 auto; }
+
+  #stx .placeholder {
+    height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; color: var(--ink-3); gap: 14px; padding: 40px;
+  }
+  #stx .placeholder svg { width: 46px; height: 46px; fill: none; stroke: var(--ink-3); stroke-width: 1.4; opacity: .7; }
+  #stx .placeholder h2 { font-family: var(--serif); font-weight: 600; font-size: 1.15rem; color: var(--ink-2); margin: 0; }
+  #stx .placeholder p { margin: 0; font-size: .88rem; max-width: 34ch; }
+
+  #stx .eyebrow {
+    font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--accent); transition: color .25s ease; margin-bottom: 8px;
+  }
+  #stx .d-id {
+    font-family: var(--mono); font-size: clamp(1.1rem, .9rem + 1vw, 1.45rem);
+    font-weight: 600; color: var(--ink); letter-spacing: -.01em; word-break: break-word;
+    margin: 0 0 12px; line-height: 1.2;
+  }
+  #stx .crumbs {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 3px 4px;
+    font-family: var(--mono); font-size: .74rem; color: var(--ink-3); margin-bottom: 14px;
+  }
+  #stx .crumbs a { color: var(--ink-2); padding: 1px 3px; border-radius: 3px; }
+  #stx .crumbs a:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  #stx .crumbs .sepc { color: var(--ink-3); opacity: .6; }
+  #stx .crumbs .cur { color: var(--ink); font-weight: 600; }
+
+  #stx .badges { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 18px; }
+  #stx .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: .72rem; font-weight: 600; letter-spacing: .01em;
+    padding: 3px 9px; border-radius: 20px;
+    border: 1px solid var(--border-strong); color: var(--ink-2); background: var(--surface);
+  }
+  #stx .badge .k { color: var(--ink-3); font-weight: 500; }
+  #stx .badge.fw {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  }
+
+  #stx .statement {
+    font-size: 1.12rem; line-height: 1.55; color: var(--ink); text-wrap: pretty;
+    margin: 0 0 22px; font-weight: 400;
+  }
+
+  #stx .sec { margin-top: 26px; }
+  #stx .sec-h {
+    font-size: .74rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+    color: var(--ink-2); margin: 0 0 12px;
+    display: flex; align-items: center; gap: 9px;
+  }
+  #stx .sec-h::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--border); }
+  #stx .sec-h .cnt { color: var(--ink-3); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  #stx .notes {
+    background: var(--surface); border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0; padding: 14px 16px;
+    font-size: .9rem; color: var(--ink-2); line-height: 1.6;
+  }
+  #stx .notes p { margin: 0 0 8px; }
+  #stx .notes p:last-child { margin-bottom: 0; }
+
+  #stx .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  #stx .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-size: .76rem; font-weight: 500;
+    padding: 5px 10px; border-radius: 7px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    transition: border-color .12s ease, background .12s ease, color .12s ease;
+    max-width: 100%;
+  }
+  #stx .chip:hover { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+  #stx .chip .chip-t { font-family: var(--sans); font-size: .78rem; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* dimensions */
+  #stx .dimgroup { margin-bottom: 16px; }
+  #stx .dimgroup:last-child { margin-bottom: 0; }
+  #stx .dim-label {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  #stx .dim-label .tag {
+    font-family: var(--mono); font-size: .66rem; font-weight: 700;
+    padding: 2px 6px; border-radius: 5px; color: #fff;
+  }
+  #stx .dim-label .full { color: var(--ink-2); font-weight: 600; }
+  #stx .dimgroup.t-sep .tag { background: var(--sep); }
+  #stx .dimgroup.t-dci .tag { background: var(--dci); }
+  #stx .dimgroup.t-ccc .tag { background: var(--ccc); }
+  #stx .dimgroup.t-sep { --dimc: var(--sep); }
+  #stx .dimgroup.t-dci { --dimc: var(--dci); }
+  #stx .dimgroup.t-ccc { --dimc: var(--ccc); }
+  #stx .dim {
+    display: flex; gap: 11px; padding: 9px 12px;
+    border: 1px solid var(--border); border-left: 3px solid var(--dimc);
+    border-radius: 0 8px 8px 0; background: var(--surface); margin-bottom: 6px;
+    font-size: .86rem; line-height: 1.45;
+  }
+  #stx .dim:last-child { margin-bottom: 0; }
+  #stx .dim .did { font-family: var(--mono); font-size: .72rem; color: var(--ink-3); flex: none; padding-top: 1px; }
+  #stx .dim .dtxt { color: var(--ink); min-width: 0; }
+
+  /* crosswalks */
+  #stx .xwalk {
+    display: flex; align-items: baseline; gap: 10px; padding: 9px 12px;
+    border: 1px solid var(--border); border-radius: 9px; background: var(--surface);
+    margin-bottom: 6px; transition: border-color .12s ease, background .12s ease;
+  }
+  #stx .xwalk:last-child { margin-bottom: 0; }
+  #stx .xwalk:hover { border-color: var(--xwc); background: color-mix(in srgb, var(--xwc) 6%, var(--surface)); }
+  #stx .xwalk .xw-id { font-family: var(--mono); font-size: .76rem; font-weight: 600; color: var(--xwc); white-space: nowrap; flex: none; }
+  #stx .xwalk .xw-t { font-size: .8rem; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1 1 auto; }
+  #stx .xwalk .xw-fw {
+    font-size: .62rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+    color: var(--xwc); border: 1px solid color-mix(in srgb, var(--xwc) 40%, var(--border));
+    padding: 1px 6px; border-radius: 20px; flex: none;
+  }
+  #stx .xw-fw-ngss, #stx .xw-id.fw-ngss { --xwc: var(--fw-ngss); }
+
+  /* anchor */
+  #stx .anchor {
+    border: 1px solid var(--border); border-left: 3px solid var(--ela, var(--ccc));
+    border-radius: 0 10px 10px 0; padding: 13px 16px; background: var(--surface);
+  }
+  #stx .anchor .a-id { font-family: var(--mono); font-size: .8rem; font-weight: 600; color: var(--fw-ela); }
+  #stx .anchor .a-id:hover { text-decoration: underline; }
+  #stx .anchor .a-stmt { font-size: .88rem; color: var(--ink); margin-top: 6px; line-height: 1.5; }
+  #stx .anchor .a-src { font-size: .74rem; color: var(--ink-3); margin-top: 8px; }
+
+  /* --- Responsive --- */
+  @media (max-width: 800px) {
+    #stx { height: auto; max-height: none; overflow: visible; grid-template-rows: auto auto; }
+    #stx .split { grid-template-columns: 1fr; overflow: visible; }
+    #stx .listpane { border-right: 0; border-bottom: 1px solid var(--border); }
+    #stx .listwrap { max-height: 46vh; }
+    #stx .detailwrap { overflow-y: visible; padding: 22px 18px 48px; }
+    #stx .controls { position: sticky; top: 0; z-index: 2; }
+  }
+  @media (max-width: 560px) {
+    #stx .hd { padding: 14px 16px; }
+    #stx .detailwrap { padding: 20px 16px 44px; }
+  }
+</style>
+
+<div id="stx">
+  <header class="hd">
+    <div class="hd-titles">
+      <h1 class="hd-title">K-12 Standards Taxonomy<span class="accentdot">.</span></h1>
+      <p class="hd-sub" id="counts"></p>
+    </div>
+    <div class="hd-actions">
+      <button class="theme-btn" id="themeBtn" type="button" title="Toggle light / dark" aria-label="Toggle light or dark theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <a class="hd-repo" href="https://github.com/OWNER/standards-taxonomy" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        <span>Source</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="split">
+    <section class="pane listpane">
+      <div class="controls">
+        <div class="tabs" id="tabs" role="tablist" aria-label="Framework"></div>
+        <div class="filters">
+          <div class="search">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4" stroke-linecap="round"/></svg>
+            <input id="search" type="search" placeholder="Search id or statement…" autocomplete="off" spellcheck="false" aria-label="Search standards">
+          </div>
+          <select id="grade" aria-label="Filter by grade"></select>
+        </div>
+      </div>
+      <div class="listwrap" id="listwrap">
+        <div class="listmeta" id="listmeta"></div>
+        <div id="list"></div>
+      </div>
+    </section>
+
+    <section class="pane detailpane">
+      <div class="detailwrap" id="detailwrap"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var DATA = /*__DATA__*/null;
+  if (!DATA) { return; }
+
+  // ---- Indexes ------------------------------------------------------------
+  var FW = DATA.frameworks;
+  var STD = DATA.standards;
+  var FW_ORDER = ["ngss", "ccss-math", "ccss-ela"];
+  var FW_LABEL = { "ngss": "NGSS", "ccss-math": "CCSS Math", "ccss-ela": "CCSS ELA" };
+  var FW_SHORT = { "ngss": "NGSS", "ccss-math": "CCSS.Math", "ccss-ela": "CCSS.ELA" };
+  var fwById = {};
+  FW.forEach(function (f) { fwById[f.id] = f; });
+
+  var byId = new Map();
+  Object.keys(STD).forEach(function (k) {
+    STD[k].forEach(function (s) { byId.set(s.id, s); });
+  });
+  // anchors are standard-shaped records not present in the per-framework lists
+  var anchorById = new Map();
+  (DATA.anchors.anchors || []).forEach(function (a) {
+    anchorById.set(a.id, a);
+    if (!byId.has(a.id)) byId.set(a.id, a);
+  });
+
+  var dimById = new Map((DATA.dimensions.dimensions || []).map(function (d) { return [d.id, d]; }));
+  var dimLinks = new Map((DATA.dimensions.links || []).map(function (l) { return [l.pe, l.dimensions]; }));
+
+  var anchorLink = new Map((DATA.anchors.links || []).map(function (l) { return [l.standard, l]; }));
+
+  var xwalk = new Map();
+  function pushXW(id, entry) {
+    if (!id) return;
+    if (!xwalk.has(id)) xwalk.set(id, []);
+    xwalk.get(id).push(entry);
+  }
+  (DATA.crosswalks.edges || []).forEach(function (e) {
+    pushXW(e.from, { other: e.to, type: e.type, source: e.source });
+    pushXW(e.to, { other: e.from, type: e.type, source: e.source });
+  });
+
+  // ---- Grade ordering -----------------------------------------------------
+  var GORDER = ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
+  function gk(part) { var i = GORDER.indexOf(part); return i < 0 ? 99 : i; }
+  function gradeSort(a, b) {
+    var pa = String(a).split("-"), pb = String(b).split("-");
+    return gk(pa[0]) - gk(pb[0]) || gk(pa[pa.length - 1]) - gk(pb[pb.length - 1]) || String(a).localeCompare(String(b));
+  }
+  var gradesByFw = {};
+  FW_ORDER.forEach(function (fw) {
+    var set = {};
+    (STD[fw] || []).forEach(function (s) { if (s.grade != null) set[s.grade] = 1; });
+    gradesByFw[fw] = Object.keys(set).sort(gradeSort);
+  });
+
+  // ---- Helpers ------------------------------------------------------------
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function topAncestor(s) { return (s.path && s.path.length) ? s.path[0] : s.id; }
+  function levelLabel(l) {
+    if (!l) return "";
+    return String(l).replace(/-/g, " ").replace(/^./, function (c) { return c.toUpperCase(); });
+  }
+  function idLink(id, cls) {
+    var rec = byId.get(id);
+    var t = rec ? esc(rec.statement || "") : "";
+    return '<a class="' + (cls || "chip") + '" href="#' + esc(encodeURIComponent(id)) + '" data-id="' + esc(id) + '"'
+      + (t ? ' title="' + t + '"' : '') + '>' + esc(id) + (cls === "chip" && t ? ' <span class="chip-t">' + t + '</span>' : '') + '</a>';
+  }
+
+  // ---- State --------------------------------------------------------------
+  var state = { fw: "ngss", grade: "all", q: "", sel: null };
+
+  var el = {
+    counts: document.getElementById("counts"),
+    tabs: document.getElementById("tabs"),
+    grade: document.getElementById("grade"),
+    search: document.getElementById("search"),
+    listwrap: document.getElementById("listwrap"),
+    listmeta: document.getElementById("listmeta"),
+    list: document.getElementById("list"),
+    detail: document.getElementById("detailwrap"),
+    themeBtn: document.getElementById("themeBtn"),
+  };
+
+  // ---- Header counts ------------------------------------------------------
+  (function () {
+    var c = DATA.counts || {};
+    function n(v) { return (v == null ? 0 : v).toLocaleString("en-US"); }
+    var totalStd = (c["ngss-standards"] || 0) + (c["ccss-math-standards"] || 0) + (c["ccss-ela-standards"] || 0);
+    el.counts.innerHTML =
+      "<b>" + FW.length + "</b> frameworks &middot; <b>" + n(totalStd) + "</b> standards &middot; <b>"
+      + n(c["crosswalk-edges"]) + "</b> crosswalk connections &middot; <b>"
+      + n(c["dimensions"]) + "</b> NGSS dimensions &middot; <b>" + n(c["anchors"]) + "</b> ELA anchors";
+  })();
+
+  // ---- Tabs ---------------------------------------------------------------
+  FW_ORDER.forEach(function (fw) {
+    var b = document.createElement("button");
+    b.className = "tab"; b.type = "button"; b.setAttribute("role", "tab");
+    b.dataset.fw = fw; b.textContent = FW_LABEL[fw];
+    b.title = (fwById[fw] || {}).name || fw;
+    b.addEventListener("click", function () { setFramework(fw); });
+    el.tabs.appendChild(b);
+  });
+  function paintTabs() {
+    Array.prototype.forEach.call(el.tabs.children, function (b) {
+      b.setAttribute("aria-selected", b.dataset.fw === state.fw ? "true" : "false");
+    });
+    document.documentElement.setAttribute("data-fw", state.fw);
+  }
+
+  // ---- Grade select -------------------------------------------------------
+  function paintGrades() {
+    var opts = ['<option value="all">All grades</option>'];
+    gradesByFw[state.fw].forEach(function (g) {
+      opts.push('<option value="' + esc(g) + '"' + (g === state.grade ? " selected" : "") + ">Grade " + esc(g) + "</option>");
+    });
+    el.grade.innerHTML = opts.join("");
+    el.grade.value = state.grade;
+  }
+
+  function setFramework(fw) {
+    if (state.fw === fw) return;
+    state.fw = fw; state.grade = "all"; state.q = ""; el.search.value = "";
+    paintTabs(); paintGrades(); renderList();
+  }
+
+  // ---- Filtering ----------------------------------------------------------
+  function computeFiltered() {
+    var list = STD[state.fw] || [];
+    var q = state.q.trim().toLowerCase();
+    var grade = state.grade;
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var s = list[i];
+      if (grade !== "all" && s.grade !== grade) continue;
+      if (q) {
+        var hay = (s.id + " " + (s.statement || "")).toLowerCase();
+        if (hay.indexOf(q) === -1) continue;
+      }
+      out.push(s);
+    }
+    return out;
+  }
+
+  // ---- List render --------------------------------------------------------
+  var CAP = 400;
+  function renderList() {
+    var filtered = computeFiltered();
+    var total = filtered.length;
+
+    el.listmeta.textContent = total.toLocaleString("en-US") + " standard" + (total === 1 ? "" : "s")
+      + (state.grade !== "all" ? " · grade " + state.grade : "")
+      + (state.q ? " · “" + state.q + "”" : "");
+
+    if (total === 0) {
+      el.list.innerHTML = '<div class="empty">No standards match these filters.</div>';
+      return;
+    }
+
+    var html = [];
+    var curGroup = null;
+    var shown = Math.min(total, CAP);
+    for (var i = 0; i < shown; i++) {
+      var s = filtered[i];
+      var top = topAncestor(s);
+      if (top !== curGroup) {
+        curGroup = top;
+        var g = byId.get(top);
+        html.push('<div class="grp">'
+          + '<a class="grp-id" href="#' + esc(encodeURIComponent(top)) + '" data-id="' + esc(top) + '">' + esc(top) + '</a>'
+          + (g ? '<span class="grp-stmt">' + esc(g.statement || "") + '</span>' : '')
+          + '</div>');
+      }
+      var depth = s.path ? s.path.length : 0;
+      var pad = 16 + depth * 15;
+      var selCls = s.id === state.sel ? " sel" : "";
+      html.push('<a class="row' + selCls + '" href="#' + esc(encodeURIComponent(s.id)) + '" data-id="' + esc(s.id) + '" data-row="' + esc(s.id) + '"'
+        + ' style="padding-left:' + pad + 'px" aria-current="' + (selCls ? "true" : "false") + '">'
+        + '<span class="row-id">' + esc(s.id) + '</span>'
+        + '<span class="row-stmt">' + esc(s.statement || "") + '</span>'
+        + '</a>');
+    }
+    if (total > CAP) {
+      html.push('<div class="morerow"><b>' + (total - CAP).toLocaleString("en-US") + '</b> more — refine your search or grade filter to see them.</div>');
+    }
+    el.list.innerHTML = html.join("");
+  }
+
+  function markSelectedRow() {
+    var prev = el.list.querySelector(".row.sel");
+    if (prev) { prev.classList.remove("sel"); prev.setAttribute("aria-current", "false"); }
+    if (!state.sel) return;
+    var row = el.list.querySelector('[data-row="' + cssAttr(state.sel) + '"]');
+    if (row) {
+      row.classList.add("sel"); row.setAttribute("aria-current", "true");
+      row.scrollIntoView({ block: "nearest" });
+    }
+  }
+  function cssAttr(s) { return String(s).replace(/(["\\])/g, "\\$1"); }
+
+  // ---- Detail render ------------------------------------------------------
+  function renderDetail() {
+    var id = state.sel;
+    var s = id ? byId.get(id) : null;
+    if (!s) {
+      el.detail.innerHTML = '<div class="placeholder">'
+        + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10" stroke-linecap="round"/></svg>'
+        + '<h2>Select a standard</h2>'
+        + '<p>Choose a framework and grade, then pick a standard from the list to see its statement, hierarchy, and cross-framework connections.</p>'
+        + '</div>';
+      return;
+    }
+
+    var fw = s.framework;
+    var parts = [];
+
+    parts.push('<div class="detail">');
+    parts.push('<div class="eyebrow">' + esc(FW_SHORT[fw] || fw) + (s.subject ? ' &middot; ' + esc(s.subject) : '') + '</div>');
+    parts.push('<h2 class="d-id">' + esc(s.id) + '</h2>');
+
+    // breadcrumb
+    if (s.path && s.path.length) {
+      var cr = [];
+      s.path.forEach(function (pid) {
+        cr.push('<a href="#' + esc(encodeURIComponent(pid)) + '" data-id="' + esc(pid) + '">' + esc(pid) + '</a>');
+      });
+      cr.push('<span class="cur">' + esc(s.id) + '</span>');
+      parts.push('<div class="crumbs">' + cr.join('<span class="sepc">&rsaquo;</span>') + '</div>');
+    }
+
+    // badges
+    var bd = ['<span class="badge fw">' + esc(FW_LABEL[fw] || fw) + '</span>'];
+    if (s.grade != null) bd.push('<span class="badge"><span class="k">Grade</span> ' + esc(s.grade) + '</span>');
+    if (s.level) bd.push('<span class="badge"><span class="k">Level</span> ' + esc(levelLabel(s.level)) + '</span>');
+    parts.push('<div class="badges">' + bd.join("") + '</div>');
+
+    // statement
+    parts.push('<p class="statement">' + esc(s.statement || "") + '</p>');
+
+    // notes
+    if (s.notes) {
+      var paras = String(s.notes).split(/\n{2,}/).map(function (p) {
+        return '<p>' + esc(p).replace(/\n/g, "<br>") + '</p>';
+      }).join("");
+      parts.push('<div class="sec"><h3 class="sec-h">Notes</h3><div class="notes">' + paras + '</div></div>');
+    }
+
+    // children
+    if (s.children && s.children.length) {
+      var chips = s.children.map(function (cid) { return idLink(cid, "chip"); }).join("");
+      parts.push('<div class="sec"><h3 class="sec-h">Contains <span class="cnt">' + s.children.length + '</span></h3><div class="chips">' + chips + '</div></div>');
+    }
+
+    // NGSS dimensions
+    var dl = dimLinks.get(s.id);
+    if (dl && dl.length) {
+      var groups = { sep: [], dci: [], ccc: [] };
+      dl.forEach(function (did) { var d = dimById.get(did); if (d && groups[d.type]) groups[d.type].push(d); });
+      var TYPE = {
+        sep: "Science & Engineering Practices",
+        dci: "Disciplinary Core Ideas",
+        ccc: "Crosscutting Concepts",
+      };
+      var dhtml = [];
+      ["sep", "dci", "ccc"].forEach(function (t) {
+        if (!groups[t].length) return;
+        var rows = groups[t].map(function (d) {
+          return '<div class="dim"><span class="did">' + esc(d.id) + '</span><span class="dtxt">' + esc(d.description || "") + '</span></div>';
+        }).join("");
+        dhtml.push('<div class="dimgroup t-' + t + '">'
+          + '<div class="dim-label"><span class="tag">' + t.toUpperCase() + '</span><span class="full">' + TYPE[t] + '</span></div>'
+          + rows + '</div>');
+      });
+      parts.push('<div class="sec"><h3 class="sec-h">NGSS dimensions <span class="cnt">' + dl.length + '</span></h3>' + dhtml.join("") + '</div>');
+    }
+
+    // crosswalks
+    var xw = xwalk.get(s.id);
+    if (xw && xw.length) {
+      // de-dupe by other id, keep order
+      var seen = {}, xws = [];
+      xw.forEach(function (e) { if (!seen[e.other]) { seen[e.other] = 1; xws.push(e); } });
+      var rows = xws.map(function (e) {
+        var r = byId.get(e.other);
+        var ofw = r ? r.framework : null;
+        var fwc = ofw === "ngss" ? "var(--fw-ngss)" : ofw === "ccss-math" ? "var(--fw-math)" : "var(--fw-ela)";
+        return '<a class="xwalk" style="--xwc:' + fwc + '" href="#' + esc(encodeURIComponent(e.other)) + '" data-id="' + esc(e.other) + '">'
+          + '<span class="xw-fw">' + esc(ofw ? FW_LABEL[ofw] : "?") + '</span>'
+          + '<span class="xw-id">' + esc(e.other) + '</span>'
+          + '<span class="xw-t">' + esc(r ? (r.statement || "") : "") + '</span>'
+          + '</a>';
+      }).join("");
+      parts.push('<div class="sec"><h3 class="sec-h">Crosswalk connections <span class="cnt">' + xws.length + '</span></h3>' + rows + '</div>');
+    }
+
+    // ELA anchor
+    var al = anchorLink.get(s.id);
+    if (al) {
+      var a = anchorById.get(al.anchor);
+      parts.push('<div class="sec"><h3 class="sec-h">College &amp; Career Readiness anchor</h3>'
+        + '<div class="anchor">'
+        + '<a class="a-id" href="#' + esc(encodeURIComponent(al.anchor)) + '" data-id="' + esc(al.anchor) + '">' + esc(al.anchor) + '</a>'
+        + (a ? '<div class="a-stmt">' + esc(a.statement || "") + '</div>' : '')
+        + (al.source ? '<div class="a-src">' + esc(al.source) + '</div>' : '')
+        + '</div></div>');
+    }
+
+    parts.push('</div>');
+    el.detail.innerHTML = parts.join("");
+    el.detail.scrollTop = 0;
+  }
+
+  // ---- Navigation ---------------------------------------------------------
+  function navigate(id) {
+    if (!id) { state.sel = null; renderDetail(); markSelectedRow(); return; }
+    var rec = byId.get(id);
+    if (!rec) { return; } // unknown id: ignore, keep current view
+
+    // switch framework if needed
+    if (rec.framework && rec.framework !== state.fw && STD[rec.framework]) {
+      state.fw = rec.framework; state.grade = "all"; state.q = ""; el.search.value = "";
+      paintTabs(); paintGrades();
+    }
+    state.sel = id;
+
+    // ensure the target is visible in the list; if filtered out, relax filters
+    var filtered = computeFiltered();
+    var present = filtered.some(function (x) { return x.id === id; });
+    var inFwList = (STD[state.fw] || []).some(function (x) { return x.id === id; });
+    if (!present && inFwList && (state.grade !== "all" || state.q)) {
+      state.grade = "all"; state.q = ""; el.search.value = ""; paintGrades();
+    }
+    renderList();
+    renderDetail();
+    markSelectedRow();
+  }
+
+  function fromHash() {
+    var h = location.hash.replace(/^#/, "");
+    if (!h) { renderDetail(); return; }
+    var id;
+    try { id = decodeURIComponent(h); } catch (e) { id = h; }
+    navigate(id);
+  }
+
+  // ---- Events -------------------------------------------------------------
+  var deb;
+  el.search.addEventListener("input", function () {
+    clearTimeout(deb);
+    deb = setTimeout(function () { state.q = el.search.value; renderList(); }, 150);
+  });
+  el.grade.addEventListener("change", function () { state.grade = el.grade.value; renderList(); });
+
+  el.themeBtn.addEventListener("click", function () {
+    var root = document.documentElement;
+    var cur = root.getAttribute("data-theme");
+    if (!cur) {
+      cur = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    root.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+  });
+
+  window.addEventListener("hashchange", fromHash);
+
+  // ---- Boot ---------------------------------------------------------------
+  paintTabs();
+  paintGrades();
+  renderList();
+  fromHash(); // deep-link on load; renders empty detail if no hash
+})();
+</script>
