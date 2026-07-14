@@ -1,0 +1,104 @@
+{
+  "frameworks": [
+    {
+      "extensionFiles": [
+        "extensions/ngss-dimensions.json"
+      ],
+      "hierarchyLevels": [
+        "topic",
+        "group",
+        "performance-expectation",
+        "foundation-element"
+      ],
+      "id": "ngss",
+      "license": "Free use with attribution; see NOTICE.md",
+      "name": "Next Generation Science Standards",
+      "publisher": "NGSS Lead States (© 2013 WestEd on behalf of the lead states)",
+      "source": {
+        "api": "https://api.commonstandardsproject.com/api/v1",
+        "retrieved": "2026-07-14",
+        "setIds": [
+          "71E5AA409D894EB0B43A8CD82F727BFE_D2454348_grade-k",
+          "71E5AA409D894EB0B43A8CD82F727BFE_D2454348_grade-01",
+          "71E5AA409D894EB0B43A8CD82F727BFE_D2454348_grade-02",
+          "71E5AA409D894EB0B43A8CD82F727BFE_D2454348_grade-03",
+          "71E5AA409D894EB0B43A8CD82F727BFE_D2454348_grade-04",
+          "71E5AA409D894EB0B43A8CD82F727BFE_D2454348_grade-05",
+          "71E5AA409D894EB0B43A8CD82F727BFE_D2454348_grades-06-07-08",
+          "71E5AA409D894EB0B43A8CD82F727BFE_D2454348_grades-09-10-11-12"
+        ]
+      },
+      "standardsFile": "standards/ngss.json",
+      "subject": "science"
+    },
+    {
+      "extensionFiles": [],
+      "hierarchyLevels": [
+        "category-or-domain",
+        "cluster",
+        "standard",
+        "component"
+      ],
+      "id": "ccss-math",
+      "license": "NGA/CCSSO public license; see NOTICE.md",
+      "name": "Common Core State Standards for Mathematics",
+      "publisher": "© 2010 NGA Center for Best Practices and Council of Chief State School Officers",
+      "source": {
+        "api": "https://api.commonstandardsproject.com/api/v1",
+        "retrieved": "2026-07-14",
+        "setIds": [
+          "67810E9EF6944F9383DCC602A3484C23_D10003FB_grade-k",
+          "67810E9EF6944F9383DCC602A3484C23_D10003FB_grade-01",
+          "67810E9EF6944F9383DCC602A3484C23_D10003FB_grade-02",
+          "67810E9EF6944F9383DCC602A3484C23_D10003FB_grade-03",
+          "67810E9EF6944F9383DCC602A3484C23_D10003FB_grade-04",
+          "67810E9EF6944F9383DCC602A3484C23_D10003FB_grade-05",
+          "67810E9EF6944F9383DCC602A3484C23_D10003FB_grade-06",
+          "67810E9EF6944F9383DCC602A3484C23_D10003FB_grade-07",
+          "67810E9EF6944F9383DCC602A3484C23_D10003FB_grade-08",
+          "67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-number-and-quantity",
+          "67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-algebra",
+          "67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-functions",
+          "67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-geometry",
+          "67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-statistics-and-probability"
+        ]
+      },
+      "standardsFile": "standards/ccss-math.json",
+      "subject": "math"
+    },
+    {
+      "extensionFiles": [
+        "extensions/ccss-ela-anchors.json"
+      ],
+      "hierarchyLevels": [
+        "section",
+        "sub-group",
+        "standard",
+        "component"
+      ],
+      "id": "ccss-ela",
+      "license": "NGA/CCSSO public license; see NOTICE.md",
+      "name": "Common Core State Standards for English Language Arts & Literacy",
+      "publisher": "© 2010 NGA Center for Best Practices and Council of Chief State School Officers",
+      "source": {
+        "api": "https://api.commonstandardsproject.com/api/v1",
+        "retrieved": "2026-07-14",
+        "setIds": [
+          "67810E9EF6944F9383DCC602A3484C23_D10003FC_grade-k",
+          "67810E9EF6944F9383DCC602A3484C23_D10003FC_grade-01",
+          "67810E9EF6944F9383DCC602A3484C23_D10003FC_grade-02",
+          "67810E9EF6944F9383DCC602A3484C23_D10003FC_grade-03",
+          "67810E9EF6944F9383DCC602A3484C23_D10003FC_grade-04",
+          "67810E9EF6944F9383DCC602A3484C23_D10003FC_grade-05",
+          "67810E9EF6944F9383DCC602A3484C23_D10003FC_grade-06",
+          "67810E9EF6944F9383DCC602A3484C23_D10003FC_grade-07",
+          "67810E9EF6944F9383DCC602A3484C23_D10003FC_grade-08",
+          "67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10",
+          "67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12"
+        ]
+      },
+      "standardsFile": "standards/ccss-ela.json",
+      "subject": "ela"
+    }
+  ]
+}
