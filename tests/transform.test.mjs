@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { transformFramework } from '../scripts/transform.mjs';
+import { transformFramework, applyCorrections } from '../scripts/transform.mjs';
 import { readJson, FRAMEWORKS } from '../scripts/lib.mjs';
 
 const mathFw = FRAMEWORKS.find(f => f.id === 'ccss-math');
@@ -69,6 +69,21 @@ test('duplicate notations across sets merge with grade band', () => {
   const std = standards.find(s => s.id === 'CCSS.Math.Content.6.RP.A.1');
   assert.equal(std.grade, '6-7');
   assert.equal(standards.filter(s => s.id === 'CCSS.Math.Content.6.RP.A.1').length, 1);
+});
+
+test('applyCorrections replaces a matching id+field statement in place and reports how many applied', () => {
+  const { standards } = transformFramework(ngssFw, [{ setSlug: 'grades-06-07-08', data: readJson('tests/fixtures/mini-ngss-set.json') }]);
+  const before = standards.find(s => s.id === 'MS-PS1-1').statement;
+
+  const applied = applyCorrections(standards, [
+    { id: 'MS-PS1-1', field: 'statement', replaced: before, official: 'Corrected official statement text.', source: 'https://www.nextgenscience.org/pe/ms-ps1-1-matter-and-its-interactions' },
+    { id: 'NO-SUCH-PE', field: 'statement', replaced: 'x', official: 'y', source: 'https://example.com' },
+  ]);
+
+  assert.equal(applied, 1, 'only the matching id applies; an id absent from these standards is a no-op');
+  assert.equal(standards.find(s => s.id === 'MS-PS1-1').statement, 'Corrected official statement text.');
+  // Unrelated fields/ids are untouched.
+  assert.equal(standards.find(s => s.id === 'MS-PS1').children.length, 1);
 });
 
 test('parent cycle in path building throws naming the offending id, instead of looping forever', () => {

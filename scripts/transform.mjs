@@ -2,6 +2,30 @@ import { existsSync } from 'node:fs';
 import { FRAMEWORKS, API, normalizeGrade, gradeBand, writeJson, readJson } from './lib.mjs';
 import { deriveIds, classifyNgss, levelFor, dimensionType, DEPTH_LEVELS } from './transform-lib.mjs';
 
+const CORRECTIONS_PATH = 'data/corrections.json';
+
+// Applies committed field-level corrections (data/corrections.json) to a
+// framework's transformed standards, in place. Corrections are sourced from
+// the live nextgenscience.org pages (see scripts/statement-corrections.mjs)
+// and supersede the 2013 ASN/Common Standards Project export text, which has
+// drifted from the site's post-2013 errata on a handful of PEs. This is the
+// only place `data/corrections.json` gets consumed — regenerating it
+// requires the page cache (raw/ngss-pages/, git-ignored), but *applying* the
+// already-committed file requires nothing beyond the repo itself, so
+// `npm run transform` stays deterministic on a fresh checkout.
+export function applyCorrections(standards, corrections) {
+  const byId = new Map(standards.map(s => [s.id, s]));
+  let applied = 0;
+  for (const c of corrections) {
+    const s = byId.get(c.id);
+    if (s && Object.prototype.hasOwnProperty.call(s, c.field)) {
+      s[c.field] = c.official;
+      applied++;
+    }
+  }
+  return applied;
+}
+
 const EXTENSION_FILES = {
   ngss: ['extensions/ngss-dimensions.json'],
   'ccss-math': [],
@@ -172,6 +196,7 @@ export function transformFramework(fw, rawSets) {
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
   const frameworksOut = [];
   const retrieved = new Date().toISOString().slice(0, 10);
+  const corrections = existsSync(CORRECTIONS_PATH) ? readJson(CORRECTIONS_PATH).corrections : [];
 
   for (const fw of FRAMEWORKS) {
     const rawSets = fw.setIds.map(setId => {
@@ -181,6 +206,12 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
     });
 
     const { standards, dimensions, anchors } = transformFramework(fw, rawSets);
+
+    if (corrections.length) {
+      const applied = applyCorrections(standards, corrections);
+      if (applied) console.log(`${fw.id}: applied ${applied} correction(s) from ${CORRECTIONS_PATH}`);
+    }
+
     writeJson(`data/standards/${fw.id}.json`, { framework: fw.id, standards });
     console.log(`${fw.id}: ${standards.length} standards`);
 
