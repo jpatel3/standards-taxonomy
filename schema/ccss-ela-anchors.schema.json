@@ -1,5 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/OWNER/standards-taxonomy/main/schema/ccss-ela-anchors.schema.json",
   "title": "CCSS ELA anchor standards extension",
   "type": "object",
   "required": ["anchors", "links"],

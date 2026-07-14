@@ -31,7 +31,7 @@ dimensions, cross-framework crosswalks, and CCSS ELA anchor links. Built from
 |---|---|
 | NGSS dimensions (SEP / CCC / DCI) | 577 |
 | PE → dimension links | 208 (all 208 PEs covered) |
-| CCSS ELA anchor standards | 36 |
+| CCSS ELA anchor standards | 36 (32 CCRA anchor standards + 4 strand section groups) |
 | Standard → anchor links | 526 |
 | NGSS ↔ CCSS crosswalk edges | 701 |
 | NGSS statement corrections | 21 |
@@ -54,7 +54,7 @@ data/
 │   └── ccss-ela.json                # 1,107 CCSS ELA records
 └── extensions/
     ├── ngss-dimensions.json         # 577 SEP/CCC/DCI dimensions + 208 PE→dimension links
-    └── ccss-ela-anchors.json        # 36 CCRA anchor standards + 526 standard→anchor links
+    └── ccss-ela-anchors.json        # 32 CCRA anchor standards + 4 strand section groups + 526 standard→anchor links
 ```
 
 ### Core record fields
@@ -89,7 +89,10 @@ of NGSS. nextgenscience.org — the standards' own live site — carries a small
 of post-2013 errata that the export never picked up. Statement text in this
 repository follows the live official site where the two differ; every one of the 21
 corrections applied is recorded in `data/corrections.json` with the exact text it
-replaced and the source URL it was verified against.
+replaced and the source URL it was verified against. Two of the corrected statements
+(`HS-PS2-3`, `K-PS3-2`) retain the trailing `*` engineering-integration marker as
+shown on the live site, even though the 2013 export strips that marker everywhere
+else.
 
 ## Design principles
 

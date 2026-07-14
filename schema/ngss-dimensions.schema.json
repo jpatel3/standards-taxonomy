@@ -1,5 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/OWNER/standards-taxonomy/main/schema/ngss-dimensions.schema.json",
   "title": "NGSS three-dimensions extension",
   "type": "object",
   "required": ["dimensions", "links"],
