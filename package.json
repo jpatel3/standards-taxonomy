@@ -9,10 +9,11 @@
     "fetch": "node scripts/fetch.mjs",
     "transform": "node scripts/transform.mjs",
     "crosswalks": "node scripts/crosswalks.mjs",
+    "dimension-links": "node scripts/dimension-links.mjs",
     "manifest": "node scripts/manifest.mjs",
     "validate": "node scripts/validate.mjs",
     "build:explorer": "node scripts/build-explorer.mjs",
-    "pipeline": "npm run fetch && npm run transform && npm run crosswalks && npm run manifest && npm run validate && npm run build:explorer"
+    "pipeline": "npm run fetch && npm run transform && npm run crosswalks && npm run dimension-links && npm run manifest && npm run validate && npm run build:explorer"
   },
   "engines": { "node": ">=18" }
 }
