@@ -10,7 +10,7 @@ nextgenscience.org. Inspired by [withmarbleapp/os-taxonomy](https://github.com/w
 
 ## Live explorer
 
-Browse the taxonomy interactively: **https://OWNER.github.io/standards-taxonomy/**
+Browse the taxonomy interactively: **https://jpatel3.github.io/standards-taxonomy/**
 
 ![Screenshot of the K-12 Standards Taxonomy explorer](media/explorer.png)
 

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/OWNER/standards-taxonomy/main/schema/standards.schema.json",
+  "$id": "https://raw.githubusercontent.com/jpatel3/standards-taxonomy/main/schema/standards.schema.json",
   "title": "Standards file",
   "type": "object",
   "required": ["framework", "standards"],
