@@ -54,6 +54,44 @@ test('bad grade pattern → error', () => {
   assert.ok(errors.some(e => /grade/i.test(e)), errors.join('\n'));
 });
 
+// --- unexpected/missing field coverage across record shapes (Task 8 review fix) ---
+
+test('unexpected field on a standard → error', () => {
+  const dir = makeDataset(mkdtempSync(join(tmpdir(), 'val-')), d => {
+    d['standards/ngss.json'].standards[0].bogus = 'x';
+    return d;
+  });
+  const { errors } = validate({ dataDir: dir, checkCounts: false, checkManifest: false });
+  assert.ok(errors.some(e => /unexpected/i.test(e) && e.includes('bogus')), errors.join('\n'));
+});
+
+test('missing required field on a standard → error', () => {
+  const dir = makeDataset(mkdtempSync(join(tmpdir(), 'val-')), d => {
+    delete d['standards/ngss.json'].standards[0].statement;
+    return d;
+  });
+  const { errors } = validate({ dataDir: dir, checkCounts: false, checkManifest: false });
+  assert.ok(errors.some(e => /missing/i.test(e) && e.includes('statement')), errors.join('\n'));
+});
+
+test('unexpected field on a crosswalk edge → error', () => {
+  const dir = makeDataset(mkdtempSync(join(tmpdir(), 'val-')), d => {
+    d['crosswalks.json'].edges[0].bogus = 'x';
+    return d;
+  });
+  const { errors } = validate({ dataDir: dir, checkCounts: false, checkManifest: false });
+  assert.ok(errors.some(e => /unexpected/i.test(e) && e.includes('bogus')), errors.join('\n'));
+});
+
+test('unexpected field on a frameworks entry → error', () => {
+  const dir = makeDataset(mkdtempSync(join(tmpdir(), 'val-')), d => {
+    d['frameworks.json'].frameworks[0].bogus = 'x';
+    return d;
+  });
+  const { errors } = validate({ dataDir: dir, checkCounts: false, checkManifest: false });
+  assert.ok(errors.some(e => /unexpected/i.test(e) && e.includes('bogus')), errors.join('\n'));
+});
+
 // --- corrections.json (extra file beyond the brief; conditional check) ---
 
 test('mini dataset without corrections.json → no errors (file is optional)', () => {
@@ -135,4 +173,18 @@ test('correction with bad source → error', () => {
   });
   const { errors } = validate({ dataDir: dir, checkCounts: false, checkManifest: false });
   assert.ok(errors.some(e => /source/i.test(e)), errors.join('\n'));
+});
+
+test('correction missing official field → error', () => {
+  const dir = makeDataset(mkdtempSync(join(tmpdir(), 'val-')));
+  writeJson(join(dir, 'corrections.json'), {
+    corrections: [{
+      id: 'MS-PS1-1',
+      field: 'statement',
+      replaced: 'old text',
+      source: 'https://www.nextgenscience.org/pe/ms-ps1-1',
+    }],
+  });
+  const { errors } = validate({ dataDir: dir, checkCounts: false, checkManifest: false });
+  assert.ok(errors.some(e => /missing/i.test(e) && e.includes('official')), errors.join('\n'));
 });

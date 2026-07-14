@@ -3,13 +3,45 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { readJson } from './lib.mjs';
 
-const CORE_FIELDS = ['id', 'framework', 'grade', 'subject', 'level', 'path', 'parent', 'children', 'statement', 'notes'];
 const GRADE_RE = /^(K|[0-9]{1,2})(-(K|[0-9]{1,2}))?$/;
+const SUBJECTS = ['science', 'math', 'ela'];
+const isStrArray = v => Array.isArray(v) && v.every(x => typeof x === 'string');
+const isNonEmptyStr = v => typeof v === 'string' && v.length > 0;
+const isPlainObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 export function validate({ dataDir = 'data', checkCounts = true, checkManifest = true } = {}) {
   const errors = [], warnings = [];
   const err = m => errors.push(m), warn = m => warnings.push(m);
   const load = p => { try { return readJson(join(dataDir, p)); } catch (e) { err(`${p}: ${e.message}`); return null; } };
+
+  // Generic hand-coded shape checker mirroring a schema's {required, additionalProperties:false}
+  // contract: flags any field not in `required`'s key set, any required field that's absent, and
+  // (via each field's predicate) values with the wrong type/enum/pattern. Reused for every
+  // record shape below instead of one copy-pasted block per file.
+  const checkShape = (obj, { required, where }) => {
+    if (!isPlainObject(obj)) { err(`${where}: not an object`); return; }
+    const fields = Object.keys(required);
+    for (const k of Object.keys(obj)) if (!fields.includes(k)) err(`${where}: unexpected field ${k}`);
+    for (const k of fields) {
+      if (!(k in obj)) { err(`${where}: missing field ${k}`); continue; }
+      if (!required[k](obj[k], obj)) err(`${where}: bad field ${k} (${JSON.stringify(obj[k])})`);
+    }
+  };
+
+  // schema/standards.schema.json (also used for extensions/ccss-ela-anchors.json's anchors[])
+  const STANDARD_FIELDS = {
+    id: isNonEmptyStr,
+    framework: isNonEmptyStr,
+    grade: v => typeof v === 'string' && GRADE_RE.test(v),
+    subject: v => SUBJECTS.includes(v),
+    level: isNonEmptyStr,
+    path: isStrArray,
+    parent: v => v === null || typeof v === 'string',
+    children: isStrArray,
+    statement: isNonEmptyStr,
+    notes: v => v === null || typeof v === 'string',
+  };
+  const checkStandardShape = (s, where) => checkShape(s, { required: STANDARD_FIELDS, where: `${where} ${s?.id ?? '?'}` });
 
   const fwFile = load('frameworks.json');
   const files = { 'standards/ngss.json': null, 'standards/ccss-math.json': null, 'standards/ccss-ela.json': null };
@@ -19,16 +51,19 @@ export function validate({ dataDir = 'data', checkCounts = true, checkManifest =
   const xwalk = load('crosswalks.json');
   if (errors.length) return { errors, warnings };
 
-  const checkStandardShape = (s, where) => {
-    for (const k of Object.keys(s)) if (!CORE_FIELDS.includes(k)) err(`${where} ${s.id}: unexpected field ${k}`);
-    for (const k of CORE_FIELDS) if (!(k in s)) err(`${where} ${s.id}: missing field ${k}`);
-    if (typeof s.id !== 'string' || !s.id) err(`${where}: empty id`);
-    if (!GRADE_RE.test(s.grade ?? '')) err(`${where} ${s.id}: bad grade "${s.grade}"`);
-    if (!['science', 'math', 'ela'].includes(s.subject)) err(`${where} ${s.id}: bad subject`);
-    if (typeof s.statement !== 'string' || !s.statement) err(`${where} ${s.id}: empty statement`);
-    if (s.notes !== null && typeof s.notes !== 'string') err(`${where} ${s.id}: bad notes`);
-    if (!Array.isArray(s.path) || !Array.isArray(s.children)) err(`${where} ${s.id}: path/children not arrays`);
+  // schema/frameworks.schema.json
+  const FRAMEWORK_FIELDS = {
+    id: isNonEmptyStr,
+    name: isNonEmptyStr,
+    publisher: isNonEmptyStr,
+    subject: v => SUBJECTS.includes(v),
+    license: isNonEmptyStr,
+    hierarchyLevels: isStrArray,
+    standardsFile: isNonEmptyStr,
+    extensionFiles: isStrArray,
+    source: isPlainObject,
   };
+  for (const fw of fwFile.frameworks ?? []) checkShape(fw, { required: FRAMEWORK_FIELDS, where: `frameworks.json[${fw?.id ?? '?'}]` });
 
   const allByFile = {};
   for (const [p, f] of Object.entries(files)) {
@@ -58,32 +93,67 @@ export function validate({ dataDir = 'data', checkCounts = true, checkManifest =
     allByFile[fwId] = byId;
   }
 
-  // extensions
+  // extensions/ngss-dimensions.json: dimensions[] and links[] shapes (schema/ngss-dimensions.schema.json)
+  const DIMENSION_FIELDS = {
+    id: isNonEmptyStr,
+    type: v => ['sep', 'ccc', 'dci'].includes(v),
+    description: isNonEmptyStr,
+  };
+  for (const d of dims.dimensions) checkShape(d, { required: DIMENSION_FIELDS, where: `dimensions[${d?.id ?? '?'}]` });
+  const DIM_LINK_FIELDS = {
+    pe: isNonEmptyStr,
+    dimensions: v => isStrArray(v) && v.length >= 1,
+  };
+  for (const l of dims.links) checkShape(l, { required: DIM_LINK_FIELDS, where: `dimension link[${l?.pe ?? '?'}]` });
+
   const dimIds = new Set(dims.dimensions.map(d => d.id));
-  for (const d of dims.dimensions) if (!['sep', 'ccc', 'dci'].includes(d.type)) err(`dimensions: bad type on ${d.id}`);
   const peIds = new Set([...allByFile['ngss'].values()].filter(s => s.level === 'performance-expectation').map(s => s.id));
   for (const l of dims.links) {
     if (!peIds.has(l.pe)) err(`dimension link: ${l.pe} is not a PE`);
     for (const d of l.dimensions) if (!dimIds.has(d)) err(`dimension link ${l.pe}: dangling ${d}`);
   }
+
+  // extensions/ccss-ela-anchors.json: anchors[] via standard shape, links[] shape (schema/ccss-ela-anchors.schema.json)
   const anchorIds = new Set(anchors.anchors.map(a => a.id));
   for (const a of anchors.anchors) checkStandardShape(a, 'anchors');
+  const ANCHOR_LINK_FIELDS = {
+    standard: isNonEmptyStr,
+    anchor: isNonEmptyStr,
+    source: isNonEmptyStr,
+  };
+  for (const l of anchors.links) checkShape(l, { required: ANCHOR_LINK_FIELDS, where: `anchor link[${l?.standard ?? '?'}]` });
   for (const l of anchors.links) {
     if (!allByFile['ccss-ela'].has(l.standard)) err(`anchor link: dangling standard ${l.standard}`);
     if (!anchorIds.has(l.anchor)) err(`anchor link: dangling anchor ${l.anchor}`);
-    if (!l.source) err(`anchor link ${l.standard}: missing source`);
   }
 
-  // crosswalks
+  // crosswalks.json: edges[] shape (schema/crosswalks.schema.json)
+  const EDGE_FIELDS = {
+    from: isNonEmptyStr,
+    to: isNonEmptyStr,
+    type: v => v === 'ngss-ccss-connection',
+    source: v => typeof v === 'string' && /^https?:\/\//.test(v),
+  };
+  for (const e of xwalk.edges) checkShape(e, { required: EDGE_FIELDS, where: `crosswalk[${e?.from ?? '?'}->${e?.to ?? '?'}]` });
   for (const e of xwalk.edges) {
     if (!allByFile['ngss'].has(e.from)) err(`crosswalk: dangling from ${e.from}`);
     if (!allByFile['ccss-math'].has(e.to) && !allByFile['ccss-ela'].has(e.to)) err(`crosswalk: dangling to ${e.to}`);
-    if (e.type !== 'ngss-ccss-connection') err(`crosswalk ${e.from}: bad type`);
+    // stricter than the schema's generic https?:// pattern: crosswalk provenance must be an
+    // official NGSS page (rule 4), not merely shape-valid.
     if (!/^https:\/\/www\.nextgenscience\.org\//.test(e.source ?? '')) err(`crosswalk ${e.from}: bad source`);
   }
 
-  // corrections.json — optional file (not part of the original brief's dataset;
-  // only validated when present, so synthetic mini datasets without it are unaffected)
+  // corrections.json — optional file (not part of the original brief's dataset; only validated
+  // when present, so synthetic mini datasets without it are unaffected). No schema/*.json
+  // counterpart exists for it, so its shape is hand-coded here per {id, field, replaced,
+  // official, source}.
+  const CORRECTION_FIELDS = {
+    id: isNonEmptyStr,
+    field: v => v === 'statement',
+    replaced: v => typeof v === 'string',
+    official: isNonEmptyStr,
+    source: isNonEmptyStr,
+  };
   const correctionsPath = join(dataDir, 'corrections.json');
   if (existsSync(correctionsPath)) {
     let corrections;
@@ -91,13 +161,13 @@ export function validate({ dataDir = 'data', checkCounts = true, checkManifest =
     if (corrections) {
       const seenIds = new Set();
       for (const c of corrections.corrections ?? []) {
+        checkShape(c, { required: CORRECTION_FIELDS, where: `corrections.json[${c?.id ?? '?'}]` });
         if (seenIds.has(c.id)) err(`corrections.json: duplicate id ${c.id}`);
         seenIds.add(c.id);
         const standard = allByFile['ngss']?.get(c.id);
         if (!standard) { err(`corrections.json: dangling id ${c.id}`); continue; }
-        if (c.field !== 'statement') err(`corrections.json ${c.id}: field must be "statement", got "${c.field}"`);
         if (!/^https:\/\/www\.nextgenscience\.org\//.test(c.source ?? '')) err(`corrections.json ${c.id}: bad source "${c.source}"`);
-        if (standard.statement !== c.official) err(`corrections.json ${c.id}: standard's current statement does not match correction's official text`);
+        if (typeof c.official === 'string' && standard.statement !== c.official) err(`corrections.json ${c.id}: standard's current statement does not match correction's official text`);
       }
     }
   }
@@ -121,7 +191,21 @@ export function validate({ dataDir = 'data', checkCounts = true, checkManifest =
   if (checkManifest) {
     const manifest = load('manifest.json');
     if (manifest) {
-      for (const [p, meta] of Object.entries(manifest.files)) {
+      // schema/manifest.schema.json: top-level shape, then each files[] entry's shape.
+      const MANIFEST_FILE_FIELDS = {
+        sha256: v => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v),
+        bytes: v => Number.isInteger(v),
+        records: v => Number.isInteger(v),
+      };
+      const MANIFEST_FIELDS = {
+        version: isNonEmptyStr,
+        generated: v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v),
+        files: isPlainObject,
+        counts: v => isPlainObject(v) && Object.values(v).every(Number.isInteger),
+      };
+      checkShape(manifest, { required: MANIFEST_FIELDS, where: 'manifest.json' });
+      for (const [p, meta] of Object.entries(manifest.files ?? {})) {
+        checkShape(meta, { required: MANIFEST_FILE_FIELDS, where: `manifest.json.files[${p}]` });
         const buf = readFileSync(join(dataDir, p));
         const sha = createHash('sha256').update(buf).digest('hex');
         if (sha !== meta.sha256) err(`manifest: sha mismatch for ${p}`);
