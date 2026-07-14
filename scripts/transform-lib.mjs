@@ -21,9 +21,27 @@ export function classifyNgss(record, all) {
   if (record.statementLabel === 'Performance Expectation') return 'pe';
   if (record.depth === 1 && /^Students who demonstrate/i.test(record.description ?? '')) return 'group';
   if (record.depth === 0) {
+    if (['SEP', 'CCC', 'DCI'].includes(record.statementNotation)) return 'other'; // foundation-box catalog root, not a PE topic
     const hasPe = all.some(r => r.statementLabel === 'Performance Expectation' && r.ancestorIds?.includes(record.id));
     return hasPe ? 'topic' : 'other';
   }
+
+  // Foundation-box catalog: in the real NGSS API export, SEP/CCC/DCI reference
+  // trees are standalone (rooted at their own depth-0 "SEP"/"CCC"/"DCI" node),
+  // not nested under individual PEs — unlike the depth===3-under-a-PE shape
+  // below, which some fixtures assume. Depth-to-root varies by type (SEP has
+  // an extra grade-band level), so detect membership via the ancestor with
+  // depth 0, and only take the leaf statements (no children of their own) as
+  // meaningful dimension entries — mid-level category/grade-band nodes are
+  // just grouping headers.
+  if (record.depth > 0) {
+    const root = all.find(r => r.depth === 0 && record.ancestorIds?.includes(r.id));
+    if (root && ['SEP', 'CCC', 'DCI'].includes(root.statementNotation)) {
+      const isLeaf = !all.some(r => r.parentId === record.id);
+      return isLeaf && record.statementNotation ? 'foundation' : 'other';
+    }
+  }
+
   if (record.depth === 3) {
     const parent = all.find(r => r.id === record.parentId);
     if (parent?.statementLabel === 'Performance Expectation') return 'foundation';

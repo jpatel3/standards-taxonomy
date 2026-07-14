@@ -73,6 +73,25 @@ test('classifyNgss', () => {
   assert.equal(classifyNgss(byGuid.N4, ngss), 'foundation');
 });
 
+// The real NGSS API export has SEP/CCC/DCI foundation-box catalogs as their
+// own standalone trees (rooted at a depth-0 "SEP"/"CCC"/"DCI" node), entirely
+// disconnected from individual PEs — unlike the mini-ngss-set fixture above,
+// which models foundation elements as direct depth-3 children of a PE. Only
+// the leaf statements (no children of their own) should count as dimensions;
+// the SEP/CCC/DCI root and its mid-level category/grade-band nodes should not.
+test('classifyNgss recognizes standalone SEP/CCC/DCI catalog trees (real API shape)', () => {
+  const catalog = [
+    { id: 'R', asnIdentifier: 'S1', depth: 0, parentId: null, ancestorIds: [], statementNotation: 'SEP', statementLabel: null, description: 'Science and Engineering Practices' },
+    { id: 'M1', asnIdentifier: 'S2', depth: 1, parentId: 'R', ancestorIds: ['R'], statementNotation: 'SEP.7', statementLabel: null, description: 'Planning and Carrying Out Investigations' },
+    { id: 'M2', asnIdentifier: 'S3', depth: 2, parentId: 'M1', ancestorIds: ['M1', 'R'], statementNotation: 'SEP.7.K-2', statementLabel: null, description: 'Planning and carrying out investigations in K-2 builds on prior experiences' },
+    { id: 'L1', asnIdentifier: 'S4', depth: 3, parentId: 'M2', ancestorIds: ['M2', 'M1', 'R'], statementNotation: 'SEP.7.K-2.2', statementLabel: null, description: 'Make observations to collect data.' },
+  ];
+  assert.equal(classifyNgss(catalog[0], catalog), 'other'); // SEP root itself
+  assert.equal(classifyNgss(catalog[1], catalog), 'other'); // category header
+  assert.equal(classifyNgss(catalog[2], catalog), 'other'); // grade-band header
+  assert.equal(classifyNgss(catalog[3], catalog), 'foundation'); // leaf bullet
+});
+
 test('dimensionType', () => {
   assert.equal(dimensionType('SEP.2.6-8.3'), 'sep');
   assert.equal(dimensionType('CCC.1.6-8.2'), 'ccc');

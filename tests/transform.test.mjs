@@ -35,6 +35,31 @@ test('ngss fixture: group dropped, PE reparented to topic, foundations to extens
   assert.equal(dimensions.dimensions.find(d => d.id === 'SEP.2.6-8.3').type, 'sep');
 });
 
+test('ngss standalone SEP/CCC/DCI catalog tree (real API shape): leaf captured as dimension, no bogus PE link', () => {
+  const raw = readJson('tests/fixtures/mini-ngss-set.json');
+  const catalogSet = {
+    ...raw,
+    standards: {
+      ...raw.standards,
+      R: { id: 'R', asnIdentifier: 'SR', position: 6000, depth: 0, parentId: null, ancestorIds: [], statementNotation: 'SEP', description: 'Science and Engineering Practices' },
+      M1: { id: 'M1', asnIdentifier: 'SM1', position: 7000, depth: 1, parentId: 'R', ancestorIds: ['R'], statementNotation: 'SEP.7', description: 'Planning and Carrying Out Investigations' },
+      M2: { id: 'M2', asnIdentifier: 'SM2', position: 8000, depth: 2, parentId: 'M1', ancestorIds: ['M1', 'R'], statementNotation: 'SEP.7.6-8', description: 'Planning and carrying out investigations in 6-8 builds on...' },
+      L1: { id: 'L1', asnIdentifier: 'SL1', position: 9000, depth: 3, parentId: 'M2', ancestorIds: ['M2', 'M1', 'R'], statementNotation: 'SEP.7.6-8.1', description: 'Plan an investigation individually and collaboratively.' },
+    },
+  };
+
+  const { dimensions } = transformFramework(ngssFw, [{ setSlug: 'grades-06-07-08', data: catalogSet }]);
+  const dimIds = dimensions.dimensions.map(d => d.id);
+  assert.ok(dimIds.includes('SEP.7.6-8.1'), 'standalone catalog leaf captured as a dimension');
+  assert.ok(!dimIds.includes('SEP.7.6-8'), 'grade-band header not captured as a dimension');
+  assert.ok(!dimIds.includes('SEP.7'), 'category header not captured as a dimension');
+  assert.ok(!dimIds.includes('SEP'), 'catalog root not captured as a dimension');
+  // No PE links this standalone leaf, since it isn't nested under a PE.
+  assert.ok(!dimensions.links.some(l => l.dimensions.includes('SEP.7.6-8.1')));
+  // The original PE-nested foundation elements from the base fixture still link normally.
+  assert.deepEqual(dimensions.links.find(l => l.pe === 'MS-PS1-1').dimensions, ['PS1.A.6-8.1', 'SEP.2.6-8.3']);
+});
+
 test('duplicate notations across sets merge with grade band', () => {
   const raw = readJson('tests/fixtures/mini-math-set.json');
   const { standards } = transformFramework(mathFw, [

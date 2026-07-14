@@ -64,10 +64,17 @@ export function transformFramework(fw, rawSets) {
       if (route === 'other') { excludedOther++; continue; }
 
       if (route === 'foundation') {
-        const pe = ids.get(r.parentId);
         if (!dimById.has(id)) dimById.set(id, { id, type: dimensionType(id), description: norm(r.description) });
-        if (!peLinks.has(pe)) peLinks.set(pe, new Set());
-        peLinks.get(pe).add(id);
+        // Only record a PE link when this foundation element is actually
+        // nested under a PE (a shape some fixtures assume). In the real NGSS
+        // API export, SEP/CCC/DCI foundation-box catalogs are standalone
+        // trees with no structural link to individual PEs, so most real
+        // foundation elements get captured here without a link.
+        if (byGuid[r.parentId]?.statementLabel === 'Performance Expectation') {
+          const pe = ids.get(r.parentId);
+          if (!peLinks.has(pe)) peLinks.set(pe, new Set());
+          peLinks.get(pe).add(id);
+        }
         continue;
       }
 
@@ -123,7 +130,7 @@ export function transformFramework(fw, rawSets) {
   const conflicts = all.filter(s => s._conflict).map(s => s.id);
   for (const s of all) { delete s._grades; delete s._conflict; }
 
-  if (excludedOther) console.log(`  [${fw.id}] excluded ${excludedOther} non-PE narrative records (DCI sections)`);
+  if (excludedOther) console.log(`  [${fw.id}] excluded ${excludedOther} non-PE narrative/grouping records (topic connections text, foundation-box category and grade-band headers, etc.)`);
   if (conflicts.length) console.log(`  [${fw.id}] WARNING statement-text conflicts on merge: ${conflicts.join(', ')}`);
 
   const result = { standards: [...out.values()].sort((a, b) => a.id.localeCompare(b.id)) };
